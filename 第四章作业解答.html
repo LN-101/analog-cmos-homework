@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>模拟 CMOS 集成电路设计 — 第四章作业详细解答</title>
+  <link rel="stylesheet" href="assets/katex/katex.min.css" />
+  <script defer src="assets/katex/katex.min.js"></script>
+  <script defer src="assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-light: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --rose: #be123c;
+      --rose-soft: #fff1f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+      font-size: 15.5px;
+      overflow-x: clip;
+    }
+
+    /* Sticky navigation bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 700;
+      color: var(--primary-dark);
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .print-btn {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 13px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .print-btn:hover { opacity: 0.85; }
+
+    /* Main container */
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* Hero header */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 32px 36px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(30, 58, 138, 0.18);
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      letter-spacing: 0.5px;
+    }
+
+    .hero p {
+      margin: 0 0 18px;
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 15px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hero-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 4px 13px;
+      font-size: 13px;
+      color: #f8fafc;
+    }
+
+    /* Card sections */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 72px;
+    }
+
+    .problem-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .problem-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0;
+      font-size: 21px;
+      color: var(--primary-dark);
+    }
+
+    .prob-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 8px;
+      min-width: 64px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .prob-tag {
+      font-size: 12.5px;
+      color: var(--ink-light);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    h3 {
+      margin: 22px 0 10px;
+      font-size: 16.5px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h3::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 16px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+
+    h4 {
+      margin: 16px 0 8px;
+      font-size: 15px;
+      color: var(--primary-dark);
+    }
+
+    p { margin: 8px 0 12px; }
+
+    ul, ol {
+      margin: 6px 0 14px;
+      padding-left: 22px;
+    }
+
+    li { margin-bottom: 6px; }
+
+    /* Callout boxes */
+    .statement {
+      background: var(--surface-soft);
+      border-left: 4px solid var(--primary);
+      border-radius: 0 10px 10px 0;
+      padding: 14px 18px;
+      margin: 0 0 18px;
+      color: #1e293b;
+    }
+
+    .statement-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--primary);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .intuition {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0 18px;
+    }
+
+    .intuition strong.box-title {
+      color: var(--primary-dark);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .pitfall {
+      background: var(--amber-soft);
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 0 10px 10px 0;
+      padding: 13px 17px;
+      margin: 14px 0 18px;
+      font-size: 14.5px;
+    }
+
+    .pitfall strong.box-title {
+      color: var(--amber);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .answer-box {
+      background: var(--teal-soft);
+      border: 1px solid #99f6e4;
+      border-left: 4px solid var(--teal);
+      border-radius: 0 10px 10px 0;
+      padding: 14px 18px;
+      margin: 16px 0;
+    }
+
+    .answer-box strong.box-title {
+      color: var(--teal);
+      display: block;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    .warn-box {
+      background: var(--rose-soft);
+      border: 1px solid #fecdd3;
+      border-left: 4px solid var(--rose);
+      border-radius: 0 10px 10px 0;
+      padding: 13px 17px;
+      margin: 14px 0;
+      font-size: 14.5px;
+    }
+
+    .warn-box strong.box-title {
+      color: var(--rose);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* Figures */
+    .fig-wrap {
+      margin: 16px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .fig-wrap img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .fig-wrap img.sm { max-height: 240px; }
+    .fig-wrap img.md { max-height: 310px; }
+    .fig-wrap img.lg { max-height: 440px; }
+
+    .fig-caption {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--ink-light);
+    }
+
+    .svg-box {
+      margin: 16px 0;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 14px 12px;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .svg-box svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 18px;
+      font-size: 14.2px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) td { background: #fafcff; }
+
+    /* Sub-circuit cards */
+    .sub-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-top: 16px;
+    }
+
+    .sub-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      background: #fcfdff;
+    }
+
+    .sub-card-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border-strong);
+    }
+
+    .sub-badge {
+      background: var(--primary-dark);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 6px;
+    }
+
+    .sub-card-title {
+      font-weight: 700;
+      font-size: 15.5px;
+      color: var(--ink);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .two-col-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .param-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .param-chip {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 13.8px;
+    }
+
+    .param-chip .k {
+      font-size: 12px;
+      color: var(--ink-light);
+      display: block;
+    }
+
+    .param-chip .v {
+      font-weight: 700;
+      color: var(--primary-dark);
+      font-size: 14.5px;
+    }
+
+    details {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      background: var(--surface-soft);
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--primary);
+      font-size: 14px;
+    }
+
+    .formula-block {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin: 10px 0;
+      overflow-x: auto;
+    }
+
+    .katex-display {
+      margin: 0.65em 0 !important;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 14px 0 18px;
+    }
+
+    .table-wrap table {
+      margin: 0;
+      min-width: 540px;
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--ink-light);
+      font-size: 13px;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 820px) {
+      .card { padding: 20px 16px; }
+      .hero { padding: 22px 18px; }
+      .hero h1 { font-size: 22px; }
+      .problem-title { font-size: 18px; }
+      .two-col, .two-col-equal { grid-template-columns: 1fr; }
+      .sub-card { padding: 14px 14px; }
+      .container { padding: 18px 12px 48px; }
+      .topbar-inner { padding: 8px 12px; gap: 8px; }
+      .nav-links {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 2px;
+      }
+      .nav-links a, .print-btn { flex: 0 0 auto; font-size: 13px; padding: 5px 10px; }
+      .formula-block { padding: 8px 10px; }
+      body { font-size: 15px; }
+    }
+
+    @media print {
+      body { background: #fff; font-size: 13.5px; }
+      .topbar, .print-btn { display: none !important; }
+      .container { max-width: 100%; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; }
+      .sub-card, .pitfall, .warn-box, .answer-box, .intuition, .svg-box, .fig-wrap, tr { break-inside: avoid; }
+      h2, h3, h4 { break-after: avoid; }
+      .hero { background: #1e3a8a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">CH 4</span>
+        <span>模拟 CMOS 集成电路设计 · 第四章作业详析</span>
+      </div>
+      <div class="nav-links">
+        <a href="index.html">← 首页</a>
+        <a href="#params">表 2.1</a>
+        <a href="#p4-3">4.3</a>
+        <a href="#p4-4">4.4</a>
+        <a href="#p4-14">4.14</a>
+        <a href="#p4-16">4.16(a)</a>
+        <a href="#p4-18">4.18</a>
+        <a href="#summary-table">4.18 总表</a>
+        <button class="print-btn" onclick="window.print()">打印 / PDF</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- Hero -->
+    <header class="hero">
+      <h1>第四章 差动放大器 — 作业详细解答</h1>
+      <p>从第一性原理与物理直觉出发，逐步拆解每一道题的推导逻辑，并专门标注常见参考答案中的跳步、隐藏假设与易错陷阱。</p>
+      <div class="hero-meta">
+        <span class="hero-pill">教材：Razavi《模拟 CMOS 集成电路设计》第一版</span>
+        <span class="hero-pill">涵盖题号：4.3 · 4.4 · 4.14 · 4.16(a) · 4.18</span>
+        <span class="hero-pill">默认条件：表 2.1 参数，$V_{DD}=3\text{ V}$，尺寸单位 $\mu\text{m}$</span>
+      </div>
+    </header>
+
+    <!-- Table 2.1 Quick Reference -->
+    <section class="card" id="params">
+      <div class="problem-header">
+        <h2 class="problem-title"><span class="prob-num">公共前提</span> 表 2.1 器件参数与衍生常量速查</h2>
+        <span class="prob-tag">教材第 32 页 &amp; 第 108 页</span>
+      </div>
+      <p>第四章习题统一说明：<em>“除非特别说明，本章习题所用器件参数见表 2.1，若需 $V_{DD}$，则设 $V_{DD} = 3\text{ V}$。所有器件的尺寸都是有效尺寸，单位为微米。”</em></p>
+
+      <div class="param-strip">
+        <div class="param-chip">
+          <span class="k">栅氧单位面积电容 $C_{ox} = \varepsilon_{ox}/t_{ox}$</span>
+          <span class="v">$3.835\text{ mF/m}^2$</span>
+        </div>
+        <div class="param-chip">
+          <span class="k">NMOS 跨导系数 $\mu_n C_{ox}$</span>
+          <span class="v">$134.23\ \mu\text{A/V}^2$</span>
+        </div>
+        <div class="param-chip">
+          <span class="k">PMOS 跨导系数 $\mu_p C_{ox}$</span>
+          <span class="v">$38.35\ \mu\text{A/V}^2$</span>
+        </div>
+        <div class="param-chip">
+          <span class="k">零偏阈值电压 $V_{TH,n}$ / $V_{TH,p}$</span>
+          <span class="v">$+0.7\text{ V}$ / $-0.8\text{ V}$</span>
+        </div>
+        <div class="param-chip">
+          <span class="k">沟道长度调制 $\lambda_n$ / $\lambda_p$（$L=0.5\ \mu\text{m}$）</span>
+          <span class="v">$0.1\text{ V}^{-1}$ / $0.2\text{ V}^{-1}$</span>
+        </div>
+        <div class="param-chip">
+          <span class="k">电源电压 $V_{DD}$</span>
+          <span class="v">$3.0\text{ V}$</span>
+        </div>
+      </div>
+
+      <p style="font-size: 13.8px; color: var(--ink-muted);">
+        计算细节：取 $\varepsilon_0 = 8.85 \times 10^{-12}\text{ F/m}$，$\varepsilon_{\text{SiO}_2} = 3.9$，$t_{ox} = 9\text{ nm}$，则
+        $C_{ox} = \frac{3.9 \times 8.85 \times 10^{-12}}{9 \times 10^{-9}} = 3.835 \times 10^{-3}\text{ F/m}^2$；
+        $\mu_n C_{ox} = 350 \times 10^{-4} \times 3.835 \times 10^{-3} \approx 134.23\ \mu\text{A/V}^2$，
+        $\mu_p C_{ox} = 100 \times 10^{-4} \times 3.835 \times 10^{-3} \approx 38.35\ \mu\text{A/V}^2$。
+        （若用 $\varepsilon_0 = 8.854 \times 10^{-12}\text{ F/m}$，结果为 $134.29$ 与 $38.37\ \mu\text{A/V}^2$，差异小于 $0.05\%$。）
+      </p>
+
+      <details>
+        <summary>点击展开查看教材原图：表 2.1 一级 SPICE 模型参数</summary>
+        <div class="fig-wrap" style="margin-top: 12px;">
+          <img src="images/表2.1_一级SPICE模型参数.png" alt="表 2.1 一级 SPICE 模型参数" class="md" />
+        </div>
+      </details>
+    </section>
+
+    <!-- ==================== PROBLEM 4.3 ==================== -->
+    <section class="card" id="p4-3">
+      <div class="problem-header">
+        <h2 class="problem-title"><span class="prob-num">习题 4.3</span> PMOS 差动对的共模输入-输出特性</h2>
+        <span class="prob-tag">大信号定性分析 · 教材第 108 页</span>
+      </div>
+
+      <div class="statement">
+        <span class="statement-label">原题题干</span>
+        对于 PMOS 管的差动对，重新画出图 4.8(c) 图。
+      </div>
+
+      <div class="fig-wrap">
+        <img src="images/ch4_4.3_图4.8.png" alt="教材图 4.8" class="md" />
+        <div class="fig-caption">教材原图 4.8（NMOS 差动对共模输入-输出特性参考）</div>
+      </div>
+
+      <div class="intuition">
+        <strong class="box-title">核心物理直觉：PMOS 差动对 = NMOS 差动对的“上下翻转 + 电平镜像”</strong>
+        把 NMOS 差动对改造成 PMOS 差动对时，电路结构完全对称翻转：尾电流源 $M_3$ 换成 PMOS 接在 $V_{DD}$ 下方，输入对管 $M_1, M_2$ 换成 PMOS，负载电阻 $R_D$ 改接到地（GND）。<br />
+        对 PMOS 来说，栅极电压越<strong>低</strong>越容易导通（因为需要 $V_{SG} = V_S - V_G > |V_{TH,p}|$）。因此，当共模输入 $V_{\text{in,CM}}$ 从 $0$ 扫到 $V_{DD}$ 时，PMOS 差动对恰好是<strong>“低电平导通、高电平截止”</strong>，与 NMOS 差动对的“低电平截止、高电平导通”刚好左右镜像！
+      </div>
+
+      <h3>一、PMOS 差动对电路与节点关系</h3>
+      <div class="two-col">
+        <div>
+          <p>构建与图 4.8(a) 对应的 PMOS 共模测试电路（如右图）：</p>
+          <ul>
+            <li><strong>对称性</strong>：$V_{\text{in1}} = V_{\text{in2}} = V_{\text{in,CM}}$，故 $I_{D1} = I_{D2} = I_{D3}/2$，且 $V_{\text{out1}} = V_{\text{out2}} = I_{D1} R_D$。</li>
+            <li><strong>导通条件</strong>：$M_1, M_2$ 的共源节点为 $P$，导通需满足 $V_{SG1,2} = V_P - V_{\text{in,CM}} > |V_{TH,p}|$。因为 $V_P$ 最高只能到 $V_{DD}$，所以只要 $V_{\text{in,CM}} \ge V_{DD} - |V_{TH,p}|$，$M_1, M_2$ 必然全部截止。</li>
+            <li><strong>尾电流源 $M_3$ 饱和条件</strong>：$M_3$ 为 PMOS，栅压固定为 $V_b$（过驱动电压 $|V_{ov3}| = V_{DD} - V_b - |V_{TH,p}|$）。只要 $V_P \le V_{DD} - |V_{ov3}|$，$M_3$ 就处于饱和区，提供恒定尾电流 $I_{SS}$。</li>
+          </ul>
+        </div>
+        <div class="svg-box" style="margin: 0;">
+          <svg viewBox="0 0 340 270" width="320" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
+            <!-- VDD rail -->
+            <line x1="70" y1="24" x2="270" y2="24" stroke="#0f172a" stroke-width="2.5" />
+            <text x="170" y="16" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="10">DD</tspan></text>
+            <!-- M3 PMOS tail -->
+            <line x1="170" y1="24" x2="170" y2="44" stroke="#0f172a" stroke-width="1.8" />
+            <line x1="170" y1="44" x2="156" y2="44" stroke="#0f172a" stroke-width="1.8" />
+            <line x1="156" y1="44" x2="156" y2="74" stroke="#0f172a" stroke-width="1.8" />
+            <line x1="156" y1="74" x2="170" y2="74" stroke="#0f172a" stroke-width="1.8" />
+            <!-- PMOS source arrow pointing right (into channel) at top -->
+            <polygon points="164,40 164,48 156,44" fill="#0f172a" />
+            <line x1="150" y1="44" x2="150" y2="74" stroke="#0f172a" stroke-width="2.2" />
+            <line x1="126" y1="59" x2="150" y2="59" stroke="#0f172a" stroke-width="1.8" />
+            <circle cx="124" cy="59" r="3" fill="#0f172a" />
+            <text x="115" y="63" text-anchor="end" font-size="13" font-weight="600" fill="#1d4ed8">V<tspan dy="3" font-size="9">b</tspan></text>
+            <text x="180" y="64" font-size="13" font-weight="700" fill="#0f172a">M<tspan dy="3" font-size="9">3</tspan></text>
+
+            <!-- Node P -->
+            <line x1="170" y1="74" x2="170" y2="104" stroke="#0f172a" stroke-width="1.8" />
+            <circle cx="170" cy="104" r="3.2" fill="#be123c" />
+            <text x="170" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="#be123c">P (V<tspan dy="3" font-size="9">P</tspan><tspan dy="-3">)</tspan></text>
+            <line x1="100" y1="104" x2="240" y2="104" stroke="#0f172a" stroke-width="1.8" />
+
+            <!-- M1 PMOS (left) -->
+            <line x1="100" y1="104" x2="100" y2="122" stroke="#0f172a" stroke-width="1.8" />
+            <line x1="100" y1="122" x2="86" y2="122" stroke="#0f172a" stroke-width="1.8" />
+            <line x1="86" y1="122" x2="86" y2="152" stroke="#0f172a" stroke-width="1.8" />
+            <line x1="86" y1="152" x2="100" y2="152" stroke="#0f172a" stroke-width="1.8" />
+            <polygon points="94,118 94,126 86,122" fill="#0f172a" />
+            <line x1="80" y1="122" x2="80" y2="152" stroke="#0f172a" stroke-width="2.2" />
+            <text x="108" y="142" font-size="13" font-weight="700" fill="#0f172a">M<tspan dy="3" font-size="9">1</tspan></text>
+
+            <!-- M2 PMOS (right, mirrored) -->
+            <line x1="240" y1="104" x2="240" y2="122" stroke="#0f172a" stroke-width="1.8" />
+            <line x1="240" y1="122" x2="254" y2="122" stroke="#0f172a" stroke-width="1.8" />
+            <line x1="254" y1="122" x2="254" y2="152" stroke="#0f172a" stroke-width="1.8" />
+            <line x1="254" y1="152" x2="240" y2="152" stroke="#0f172a" stroke-width="1.8" />
+            <polygon points="246,118 246,126 254,122" fill="#0f172a" />
+            <line x1="260" y1="122" x2="260" y2="152" stroke="#0f172a" stroke-width="2.2" />
+            <text x="232" y="142" text-anchor="end" font-size="13" font-weight="700" fill="#0f172a">M<tspan dy="3" font-size="9">2</tspan></text>
+
+            <!-- Common-mode input wire tying M1 and M2 gates -->
+            <polyline points="80,137 56,137 56,84 284,84 284,137 260,137" fill="none" stroke="#1d4ed8" stroke-width="1.6" />
+            <line x1="36" y1="137" x2="56" y2="137" stroke="#1d4ed8" stroke-width="1.6" />
+            <circle cx="34" cy="137" r="3" fill="#fff" stroke="#1d4ed8" stroke-width="1.8" />
+            <text x="28" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">V<tspan dy="3" font-size="9">in,CM</tspan></text>
+
+            <!-- Output nodes X, Y -->
+            <line x1="100" y1="152" x2="100" y2="188" stroke="#0f172a" stroke-width="1.8" />
+            <circle cx="100" cy="176" r="3" fill="#0f172a" />
+            <line x1="100" y1="176" x2="72" y2="176" stroke="#0f172a" stroke-width="1.6" />
+            <circle cx="69" cy="176" r="3" fill="#fff" stroke="#0f172a" stroke-width="1.8" />
+            <text x="62" y="180" text-anchor="end" font-size="12.5" font-weight="600" fill="#0f766e">V<tspan dy="3" font-size="9">out1</tspan></text>
+
+            <line x1="240" y1="152" x2="240" y2="188" stroke="#0f172a" stroke-width="1.8" />
+            <circle cx="240" cy="176" r="3" fill="#0f172a" />
+            <line x1="240" y1="176" x2="268" y2="176" stroke="#0f172a" stroke-width="1.6" />
+            <circle cx="271" cy="176" r="3" fill="#fff" stroke="#0f172a" stroke-width="1.8" />
+            <text x="278" y="180" font-size="12.5" font-weight="600" fill="#0f766e">V<tspan dy="3" font-size="9">out2</tspan></text>
+
+            <!-- Load resistors RD -->
+            <polyline points="100,188 94,193 106,199 94,205 106,211 94,217 106,223 100,228" fill="none" stroke="#0f172a" stroke-width="1.8" />
+            <text x="86" y="213" text-anchor="end" font-size="13" font-weight="600">R<tspan dy="3" font-size="9">D</tspan></text>
+            <line x1="100" y1="228" x2="100" y2="244" stroke="#0f172a" stroke-width="1.8" />
+            <line x1="88" y1="244" x2="112" y2="244" stroke="#0f172a" stroke-width="2" />
+            <line x1="93" y1="249" x2="107" y2="249" stroke="#0f172a" stroke-width="1.8" />
+            <line x1="97" y1="254" x2="103" y2="254" stroke="#0f172a" stroke-width="1.6" />
+
+            <polyline points="240,188 234,193 246,199 234,205 246,211 234,217 246,223 240,228" fill="none" stroke="#0f172a" stroke-width="1.8" />
+            <text x="254" y="213" font-size="13" font-weight="600">R<tspan dy="3" font-size="9">D</tspan></text>
+            <line x1="240" y1="228" x2="240" y2="244" stroke="#0f172a" stroke-width="1.8" />
+            <line x1="228" y1="244" x2="252" y2="244" stroke="#0f172a" stroke-width="2" />
+            <line x1="233" y1="249" x2="247" y2="249" stroke="#0f172a" stroke-width="1.8" />
+            <line x1="237" y1="254" x2="243" y2="254" stroke="#0f172a" stroke-width="1.6" />
+          </svg>
+          <div class="fig-caption">PMOS 共模差动对电路</div>
+        </div>
+      </div>
+
+      <h3>二、分区域推导（$V_{\text{in,CM}}$ 从 $0$ 增至 $V_{DD}$）</h3>
+      <ol>
+        <li>
+          <strong>区域 ①：$0 \le V_{\text{in,CM}} \le V_{DD} - |V_{GS1}| - |V_{ov3}|$（尾电流源饱和区）</strong>
+          <br />当 $V_{\text{in,CM}} = 0$ 时，节点 $P$ 电位为 $V_P = |V_{GS1}|$（此处 $|V_{GS1}| = |V_{TH,p}| + \sqrt{\frac{I_{SS}}{\mu_p C_{ox}(W/L)_{1,2}}}$）。只要 $V_P \le V_{DD} - |V_{ov3}|$，$M_3$ 始终饱和并提供恒定电流 $I_{SS}$：
+          $$I_{D1} = I_{D2} = \frac{I_{SS}}{2}, \qquad V_P = V_{\text{in,CM}} + |V_{GS1}| \text{（斜率为 }1\text{ 的直线）}, \qquad V_{\text{out1}} = V_{\text{out2}} = \frac{I_{SS}}{2} R_D$$
+        </li>
+        <li>
+          <strong>区域 ②：$V_{DD} - |V_{GS1}| - |V_{ov3}| < V_{\text{in,CM}} < V_{DD} - |V_{TH,p}|$（$M_3$ 线性区过渡段）</strong>
+          <br />随着 $V_{\text{in,CM}}$ 继续升高，$V_P$ 跟随上升超过 $V_{DD} - |V_{ov3}|$，导致 $M_3$ 的 $|V_{DS3}| = V_{DD} - V_P$ 不足而进入<strong>线性区</strong>（等效为一个电阻 $R_{\text{on3}}$）。此时尾电流 $I_{D3}$ 开始减小，于是：
+          <ul>
+            <li>$I_{D1} = I_{D2}$ 从 $I_{SS}/2$ 平滑下降到 $0$；</li>
+            <li>由于流过 $M_1, M_2$ 的电流减小，过驱动电压 $|V_{ov1}|$ 收缩至 $0$，因此 $V_P = V_{\text{in,CM}} + |V_{GS1}|$ 继续上升但斜率略缓，最终在 $V_{\text{in,CM}} = V_{DD} - |V_{TH,p}|$ 处触及 $V_{DD}$；</li>
+            <li>$V_{\text{out1}} = V_{\text{out2}} = I_{D1} R_D$ 同步从 $\frac{I_{SS}}{2} R_D$ 平滑下降至 $0$。</li>
+          </ul>
+        </li>
+        <li>
+          <strong>区域 ③：$V_{DD} - |V_{TH,p}| \le V_{\text{in,CM}} \le V_{DD}$（$M_1, M_2$ 截止区）</strong>
+          <br />此时即使 $V_P = V_{DD}$，也有 $V_{SG1,2} = V_{DD} - V_{\text{in,CM}} \le |V_{TH,p}|$，$M_1, M_2$ 完全截止，$M_3$ 处于深线性区无电流，故：
+          $$I_{D1} = I_{D2} = 0, \qquad V_P = V_{DD}, \qquad V_{\text{out1}} = V_{\text{out2}} = 0$$
+        </li>
+      </ol>
+
+      <div class="pitfall">
+        <strong class="box-title">细节补充（参考答案容易略过的物理边界）</strong>
+        若 $V_{\text{in,CM}}$ 非常低，使得 $V_{\text{in,CM}} < \frac{I_{SS}}{2} R_D - |V_{TH,p}|$，则 $V_{GD1,2} = V_{\text{in,CM}} - V_{\text{out1,2}} < -|V_{TH,p}|$（即 $V_{DG} > |V_{TH,p}|$），$M_1, M_2$ 会进入<strong>线性区</strong>！<br />
+        不过注意：只要 $M_3$ 仍处于饱和区且电路完全对称，两个支路仍必须平分总电流，所以 <strong>$I_{D1}=I_{D2}=I_{SS}/2$ 和 $V_{\text{out1,2}}=\frac{I_{SS}}{2}R_D$ 依然不变</strong>（仅小信号增益下降，$V_P$ 因三极管区需更大 $|V_{GS1}|$ 而略高于直线 $V_{\text{in,CM}}+|V_{GS1,\text{sat}}|$）。教材原图 4.8(c) 对 NMOS 同样略去了极高共模下 $M_{1,2}$ 进线性区的微小上翘，只重点刻画了三段主趋势。
+      </div>
+
+      <h3>三、重绘的 PMOS 差动对图 4.8(c)</h3>
+      <div class="svg-box">
+        <svg viewBox="0 0 960 260" width="920" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a" />
+            </marker>
+          </defs>
+
+          <!-- ===== Panel 1: ID1, ID2 ===== -->
+          <g transform="translate(20, 10)">
+            <!-- Axes -->
+            <line x1="45" y1="190" x2="270" y2="190" stroke="#0f172a" stroke-width="1.8" marker-end="url(#arr)" />
+            <line x1="45" y1="200" x2="45" y2="22" stroke="#0f172a" stroke-width="1.8" marker-end="url(#arr)" />
+            <text x="52" y="28" font-size="14" font-weight="700" fill="#0f172a">I<tspan dy="3" font-size="10">D1</tspan><tspan dy="-3">, I</tspan><tspan dy="3" font-size="10">D2</tspan></text>
+            <text x="275" y="195" font-size="13" font-weight="600" fill="#0f172a">V<tspan dy="3" font-size="9">in,CM</tspan></text>
+
+            <!-- Dashed guide lines -->
+            <line x1="158" y1="68" x2="158" y2="190" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3" />
+            <line x1="205" y1="190" x2="205" y2="178" stroke="#94a3b8" stroke-width="1.2" />
+            <line x1="248" y1="190" x2="248" y2="184" stroke="#0f172a" stroke-width="1.5" />
+
+            <!-- Curve: flat at y=68 from x=45 to 158, smooth drop to y=190 at x=205, flat 0 to 248 -->
+            <path d="M 45 68 L 152 68 C 175 68, 188 188, 205 190 L 248 190" fill="none" stroke="#1d4ed8" stroke-width="2.8" />
+
+            <!-- Labels -->
+            <text x="38" y="65" text-anchor="end" font-size="13" font-weight="600" fill="#1d4ed8">I<tspan dy="3" font-size="9">SS</tspan></text>
+            <line x1="20" y1="71" x2="39" y2="71" stroke="#1d4ed8" stroke-width="1.2" />
+            <text x="30" y="83" text-anchor="middle" font-size="12" font-weight="600" fill="#1d4ed8">2</text>
+
+            <text x="148" y="210" text-anchor="middle" font-size="11" fill="#64748b">M<tspan dy="2" font-size="8">3</tspan><tspan dy="-2">进线性区</tspan></text>
+            <text x="206" y="226" text-anchor="middle" font-size="12.5" font-weight="600" fill="#be123c">V<tspan dy="3" font-size="9">DD</tspan><tspan dy="-3">−|V</tspan><tspan dy="3" font-size="9">TH,p</tspan><tspan dy="-3">|</tspan></text>
+            <text x="248" y="206" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">V<tspan dy="3" font-size="9">DD</tspan></text>
+            <text x="40" y="206" text-anchor="end" font-size="12" fill="#475569">0</text>
+          </g>
+
+          <!-- ===== Panel 2: VP ===== -->
+          <g transform="translate(325, 10)">
+            <line x1="45" y1="190" x2="270" y2="190" stroke="#0f172a" stroke-width="1.8" marker-end="url(#arr)" />
+            <line x1="45" y1="200" x2="45" y2="22" stroke="#0f172a" stroke-width="1.8" marker-end="url(#arr)" />
+            <text x="53" y="28" font-size="14" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="10">P</tspan></text>
+            <text x="275" y="195" font-size="13" font-weight="600" fill="#0f172a">V<tspan dy="3" font-size="9">in,CM</tspan></text>
+
+            <!-- Guides -->
+            <line x1="45" y1="52" x2="205" y2="52" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3" />
+            <line x1="205" y1="52" x2="205" y2="190" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3" />
+            <line x1="248" y1="190" x2="248" y2="184" stroke="#0f172a" stroke-width="1.5" />
+
+            <!-- Curve: starts at (45, 146) = |VGS1|, rises linearly slope ~1 to (158, 72), curves smoothly to (205, 52) = VDD, then flat to 248 -->
+            <path d="M 45 146 L 158 72 C 175 61, 190 52, 205 52 L 248 52" fill="none" stroke="#0f766e" stroke-width="2.8" />
+
+            <!-- Slope annotation -->
+            <text x="115" y="130" font-size="11.5" fill="#0f766e" font-weight="600">斜率 ≈ 1</text>
+
+            <!-- Labels -->
+            <text x="39" y="56" text-anchor="end" font-size="12.5" font-weight="600" fill="#0f172a">V<tspan dy="3" font-size="9">DD</tspan></text>
+            <text x="39" y="150" text-anchor="end" font-size="12" font-weight="600" fill="#0f766e">|V<tspan dy="3" font-size="9">GS1</tspan><tspan dy="-3">|</tspan></text>
+            <text x="206" y="226" text-anchor="middle" font-size="12.5" font-weight="600" fill="#be123c">V<tspan dy="3" font-size="9">DD</tspan><tspan dy="-3">−|V</tspan><tspan dy="3" font-size="9">TH,p</tspan><tspan dy="-3">|</tspan></text>
+            <text x="248" y="206" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">V<tspan dy="3" font-size="9">DD</tspan></text>
+            <text x="40" y="206" text-anchor="end" font-size="12" fill="#475569">0</text>
+          </g>
+
+          <!-- ===== Panel 3: Vout1, Vout2 ===== -->
+          <g transform="translate(630, 10)">
+            <line x1="45" y1="190" x2="262" y2="190" stroke="#0f172a" stroke-width="1.8" marker-end="url(#arr)" />
+            <line x1="45" y1="200" x2="45" y2="22" stroke="#0f172a" stroke-width="1.8" marker-end="url(#arr)" />
+            <text x="53" y="28" font-size="14" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="10">out1</tspan><tspan dy="-3">, V</tspan><tspan dy="3" font-size="10">out2</tspan></text>
+            <text x="266" y="195" font-size="13" font-weight="600" fill="#0f172a">V<tspan dy="3" font-size="9">in,CM</tspan></text>
+
+            <!-- Guides -->
+            <line x1="158" y1="78" x2="158" y2="190" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3" />
+            <line x1="205" y1="190" x2="205" y2="178" stroke="#94a3b8" stroke-width="1.2" />
+            <line x1="244" y1="190" x2="244" y2="184" stroke="#0f172a" stroke-width="1.5" />
+
+            <!-- Curve -->
+            <path d="M 45 78 L 152 78 C 175 78, 188 188, 205 190 L 244 190" fill="none" stroke="#7c3aed" stroke-width="2.8" />
+
+            <!-- Labels -->
+            <text x="40" y="75" text-anchor="end" font-size="12" font-weight="600" fill="#7c3aed">I<tspan dy="2" font-size="8.5">SS</tspan><tspan dy="-2">R</tspan><tspan dy="2" font-size="8.5">D</tspan></text>
+            <line x1="6" y1="81" x2="40" y2="81" stroke="#7c3aed" stroke-width="1.2" />
+            <text x="23" y="93" text-anchor="middle" font-size="12" font-weight="600" fill="#7c3aed">2</text>
+
+            <text x="205" y="226" text-anchor="middle" font-size="12.5" font-weight="600" fill="#be123c">V<tspan dy="3" font-size="9">DD</tspan><tspan dy="-3">−|V</tspan><tspan dy="3" font-size="9">TH,p</tspan><tspan dy="-3">|</tspan></text>
+            <text x="244" y="206" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">V<tspan dy="3" font-size="9">DD</tspan></text>
+            <text x="40" y="206" text-anchor="end" font-size="12" fill="#475569">0</text>
+          </g>
+        </svg>
+        <div class="fig-caption">习题 4.3 解答：PMOS 差动对的共模输入-输出特性曲线（对应图 4.8(c)）</div>
+      </div>
+    </section>
+
+    <!-- ==================== PROBLEM 4.4 ==================== -->
+    <section class="card" id="p4-4">
+      <div class="problem-header">
+        <h2 class="problem-title"><span class="prob-num">习题 4.4</span> 阻性负载差动对的最大摆幅与增益</h2>
+        <span class="prob-tag">摆幅-增益折衷计算 · 教材第 108 页</span>
+      </div>
+
+      <div class="statement">
+        <span class="statement-label">原题题干</span>
+        在图 4.10 所示的电路中，$(W/L)_{1,2} = 50/0.5$，$I_{SS} = 0.5\text{ mA}$。<br />
+        (a) 如果 $V_{\text{in,CM}} = 1.2\text{ V}$，求最大允许的输出电压摆幅。<br />
+        (b) 求满足 (a) 条件下的电压增益。
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div class="intuition">
+            <strong class="box-title">解题直觉：为什么给定 $V_{\text{in,CM}}$ 就唯一确定了最大摆幅和 $R_D$？</strong>
+            <ul>
+              <li>输出摆幅的天花板是 $V_{DD}$，地板是让输入管 $M_1, M_2$ 刚好不掉进线性区的最低漏极电压 $V_{\text{in,CM}} - V_{TH,n}$。</li>
+              <li>要让交流信号向上、向下<strong>对称摆动</strong>出最大峰-峰值，直流静态输出电平 $V_{\text{out,CM}} = V_{DD} - R_D \frac{I_{SS}}{2}$ 必须刚好落在天花板与地板的<strong>正中点</strong>！这就反推出来唯一最佳的 $R_D$，进而算出增益 $A_v$。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="fig-wrap" style="margin: 0;">
+          <img src="images/ch4_4.4_图4.10.png" alt="图 4.10" class="sm" />
+          <div class="fig-caption">教材原图 4.10（第 89 页）</div>
+        </div>
+      </div>
+
+      <h3>(a) 最大允许的输出电压摆幅</h3>
+      <p>已知表 2.1 参数：$V_{DD} = 3\text{ V}$，$V_{TH,n} = 0.7\text{ V}$。对任一单端输出节点 $V_{\text{out1}}$（或 $V_{\text{out2}}$）：</p>
+      <ul>
+        <li><strong>单端输出上限</strong>：当该侧管子电流减小至 $0$ 时，电阻 $R_D$ 上压降为 $0$，故
+          $$(V_{\text{out1,2}})_{\max} = V_{DD} = 3.0\text{ V}$$
+        </li>
+        <li><strong>单端输出下限</strong>：为保持 $M_1, M_2$ 处于饱和区，需满足 $V_{DS} \ge V_{GS} - V_{TH,n}$，即 $V_D \ge V_G - V_{TH,n}$。由于输入信号摆幅远小于输出摆幅（$V_{G1,2} \approx V_{\text{in,CM}}$），故
+          $$(V_{\text{out1,2}})_{\min} = V_{\text{in,CM}} - V_{TH,n} = 1.2 - 0.7 = 0.5\text{ V}$$
+        </li>
+        <li><strong>单端最大峰-峰摆幅</strong>：
+          $$\Delta V_{\text{out1,2,max}} = (V_{\text{out1,2}})_{\max} - (V_{\text{out1,2}})_{\min} = 3.0 - 0.5 = 2.5\text{ V}$$
+        </li>
+        <li><strong>差动最大峰-峰输出摆幅</strong>（$V_{\text{out}} = V_{\text{out1}} - V_{\text{out2}}$，两输出端反相摆动，当 $V_{\text{out1}}=3.0\text{ V}$ 时 $V_{\text{out2}}=0.5\text{ V}$，反之亦然，从 $+2.5\text{ V}$ 摆到 $-2.5\text{ V}$）：
+          $$\Delta V_{\text{out,diff,max}} = 2 \times \big[(V_{\text{out1,2}})_{\max} - (V_{\text{out1,2}})_{\min}\big] = 2 \times 2.5 = 5.0\text{ V}$$
+        </li>
+      </ul>
+
+      <h3>(b) 满足 (a) 条件下的电压增益</h3>
+      <p><strong>第一步：确定达到最大对称摆幅所需的负载电阻 $R_D$。</strong></p>
+      <p>静态平衡时 $I_{D1} = I_{D2} = \frac{I_{SS}}{2} = 0.25\text{ mA}$。为了使输出在 $[0.5\text{ V},\ 3.0\text{ V}]$ 内对称摆动，静态输出电平必须位于中点 $1.75\text{ V}$，即电阻上的直流压降必须等于单端摆幅的一半：</p>
+      <div class="formula-block">
+        $$R_D \frac{I_{SS}}{2} = \frac{(V_{\text{out1,2}})_{\max} - (V_{\text{out1,2}})_{\min}}{2} = \frac{3.0 - 0.5}{2} = 1.25\text{ V}$$
+        $$R_D = \frac{1.25\text{ V}}{0.25\text{ mA}} = 5.0\text{ k}\Omega$$
+      </div>
+
+      <p><strong>第二步：计算输入管小信号跨导 $g_m$。</strong></p>
+      <p>由表 2.1 得 $\mu_n C_{ox} \approx 134.23\ \mu\text{A/V}^2$，且 $(W/L)_{1,2} = 50/0.5 = 100$：</p>
+      <div class="formula-block">
+        $$g_{m1,2} = \sqrt{2 \mu_n C_{ox} \left(\frac{W}{L}\right)_{1,2} I_{D1,2}} = \sqrt{2 \times 134.23 \times 10^{-6} \times 100 \times 0.25 \times 10^{-3}} \approx 2.591\text{ mS}$$
+      </div>
+
+      <p><strong>第三步：计算小信号差动电压增益 $A_v$。</strong></p>
+      <div class="formula-block">
+        $$A_v = -g_{m1,2} R_D = -2.591\text{ mS} \times 5.0\text{ k}\Omega \approx -12.95 \approx -13$$
+      </div>
+
+      <div class="pitfall">
+        <strong class="box-title">严谨补充：是否需要计入沟道长度调制 $\lambda_n$？</strong>
+        教材 4.2 节公式 (4.11) 及官方习题解答在分析阻性负载基本差动对时均采用 <strong>$\lambda = 0$</strong> 简化模型（$A_v = -g_m R_D \approx -13$）。<br />
+        如果严格计入表 2.1 的 $\lambda_n = 0.1\text{ V}^{-1}$，则 $r_{o1,2} = \frac{1}{\lambda_n I_D} = \frac{1}{0.1 \times 0.25\text{ mA}} = 40\text{ k}\Omega$，由于 $r_{o1,2} = 8 R_D$，并联后 $R_D \| r_{o1,2} = \frac{5 \times 40}{45} = 4.444\text{ k}\Omega$，对应精确增益为 $A_v = -g_m (R_D \| r_{o1,2}) \approx -11.51$。考试或作业中写清“忽略沟道长度调制得 $-12.95$，计入 $r_o$ 得 $-11.51$”最稳妥。
+      </div>
+
+      <div class="answer-box">
+        <strong class="box-title">习题 4.4 最终结论</strong>
+        (a) 单端最大摆幅为 <strong>$2.5\text{ V}$</strong>（范围 $0.5\text{ V} \sim 3.0\text{ V}$），差动最大输出摆幅为 <strong>$5.0\text{ V}$</strong>。<br />
+        (b) 最佳负载电阻 $R_D = 5\text{ k}\Omega$，差动电压增益 <strong>$A_v \approx -12.95$（约 $-13$）</strong>（若计入 $r_o = 40\text{ k}\Omega$，则 $A_v \approx -11.51$）。
+      </div>
+    </section>
+
+    <!-- ==================== PROBLEM 4.14 ==================== -->
+    <section class="card" id="p4-14">
+      <div class="problem-header">
+        <h2 class="problem-title"><span class="prob-num">习题 4.14</span> MOS 负载差动对：增益、最小共模与最大摆幅对比</h2>
+        <span class="prob-tag">高频考点 · 教材第 109 页</span>
+      </div>
+
+      <div class="statement">
+        <span class="statement-label">原题题干</span>
+        对于图 4.32(a) 和 (b) 中的差动对，如果 $I_{SS} = 1\text{ mA}$，$(W/L)_{1,2} = 50/0.5$，$(W/L)_{3,4} = 50/1$，计算差动电压增益。如果 $I_{SS}$ 上的压降至少为 $0.4\text{ V}$，求最小的允许输入共模电压。令 $V_{\text{in,CM}}$ 等于该最小输入共模电压，计算两个电路的最大输出电压摆幅。
+      </div>
+
+      <div class="fig-wrap">
+        <img src="images/ch4_4.14_图4.32.png" alt="图 4.32" class="sm" />
+        <div class="fig-caption">教材原图 4.32（第 104 页）：(a) 二极管连接 MOS 负载差动对；(b) 电流源负载差动对</div>
+      </div>
+
+      <div class="pitfall">
+        <strong class="box-title">本题三大高频易错坑点（先看再算！）</strong>
+        <ol style="margin-bottom: 0;">
+          <li><strong>$\lambda_p$ 必须按沟道长度 $L$ 缩放</strong>：表 2.1 给出的 $\lambda_p = 0.2\text{ V}^{-1}$ 是 $L = 0.5\ \mu\text{m}$ 工艺的基准值，本题 $(W/L)_{3,4} = 50/1$，沟道长度 $L_P = 1\ \mu\text{m}$ 翻倍，由 $\lambda \propto 1/L$，故 <strong>$\lambda_p = 0.2 \times \frac{0.5}{1.0} = 0.1\text{ V}^{-1}$</strong>！直接套用 $0.2$ 会把图 (b) 增益算错一半。</li>
+          <li><strong>图 4.32(a) 输出下限有“双重约束”</strong>：既要保证 $M_1$ 不进线性区，更要算清“全部尾电流 $I_{SS} = 1\text{ mA}$ 都流进 $M_3$ 时，二极管负载 $M_3$ 自身要吃掉多少电压”——后者往往比前者更严苛！</li>
+          <li><strong>图 4.32(b) 负载过驱动电流是 $I_{SS}/2$，而图 4.32(a) 最大拉低时电流是全电流 $I_{SS}$</strong>：在电流源负载 (b) 中，$M_3, M_4$ 是恒流源，电流始终锁定在 $I_{SS}/2 = 0.5\text{ mA}$；但在二极管负载 (a) 中，一侧电流会随输入切换在 $0 \to I_{SS}$ 之间变化。</li>
+        </ol>
+      </div>
+
+      <h3>一、公共直流偏置与小信号参数</h3>
+      <p>平衡态下，两支路电流均为 $I_D = I_{SS}/2 = 0.5\text{ mA}$，宽长比 $(W/L)_N = 50/0.5 = 100$，$(W/L)_P = 50/1 = 50$：</p>
+      <div class="formula-block">
+        $$g_{mN} = \sqrt{2 \mu_n C_{ox} \left(\frac{W}{L}\right)_N I_D} = \sqrt{2 \times 134.23\ \mu\text{A/V}^2 \times 100 \times 0.5\text{ mA}} \approx 3.664\text{ mS}$$
+        $$g_{mP} = \sqrt{2 \mu_p C_{ox} \left(\frac{W}{L}\right)_P I_D} = \sqrt{2 \times 38.35\ \mu\text{A/V}^2 \times 50 \times 0.5\text{ mA}} \approx 1.385\text{ mS}$$
+        $$r_{oN} = \frac{1}{\lambda_n I_D} = \frac{1}{0.1 \times 0.5\text{ mA}} = 20\text{ k}\Omega, \qquad r_{oP} = \frac{1}{\lambda_p I_D} = \frac{1}{0.1 \times 0.5\text{ mA}} = 20\text{ k}\Omega$$
+      </div>
+
+      <h3>二、差动电压增益</h3>
+      <ul>
+        <li>
+          <strong>图 4.32(a)（二极管连接 PMOS 负载）</strong>：
+          <br />半边等效输出阻抗为 $g_{mP}^{-1} \| r_{oN} \| r_{oP}$。
+          <ul>
+            <li><strong>常用近似式</strong>（教材式 (4.51)，忽略 $r_{oN} \| r_{oP} = 10\text{ k}\Omega$ 相对 $g_{mP}^{-1} \approx 722\ \Omega$ 的分流）：
+              $$A_{v(a)} \approx -\frac{g_{mN}}{g_{mP}} = -\sqrt{\frac{\mu_n (W/L)_N}{\mu_p (W/L)_P}} = -\sqrt{\frac{350 \times 100}{100 \times 50}} = -\sqrt{7} \approx -2.65$$
+            </li>
+            <li><strong>严格精确式</strong>（计入 $r_{oN} \| r_{oP} = 10\text{ k}\Omega$）：
+              $$A_{v(a),\text{exact}} = -g_{mN}\left(\frac{1}{g_{mP}} \parallel r_{oN} \parallel r_{oP}\right) = -\frac{3.664\text{ mS}}{1.385\text{ mS} + 0.1\text{ mS}} \approx -2.47$$
+            </li>
+          </ul>
+        </li>
+        <li>
+          <strong>图 4.32(b)（PMOS 电流源负载）</strong>：
+          <br />半边等效输出阻抗为 $r_{oN} \| r_{oP} = 20\text{ k}\Omega \| 20\text{ k}\Omega = 10\text{ k}\Omega$（教材式 (4.52)）：
+          $$A_{v(b)} = -g_{mN} (r_{oN} \parallel r_{oP}) = -3.664\text{ mS} \times 10\text{ k}\Omega \approx -36.64$$
+        </li>
+      </ul>
+
+      <h3>三、最小允许输入共模电压 $(V_{\text{in,CM}})_{\min}$</h3>
+      <p>两电路的输入级与尾电流源结构完全相同。要保证尾电流源 $I_{SS}$ 上压降至少为 $0.4\text{ V}$，则共源节点 $P$ 的最低电位为 $V_{P,\min} = 0.4\text{ V}$。此时平衡态下 $M_{1,2}$ 导通（$I_D = 0.5\text{ mA}$）所需的过驱动电压和栅源电压为：</p>
+      <div class="formula-block">
+        $$V_{ov1,2} = \sqrt{\frac{2 I_D}{\mu_n C_{ox} (W/L)_N}} = \sqrt{\frac{2 \times 0.5\text{ mA}}{134.23\ \mu\text{A/V}^2 \times 100}} \approx 0.273\text{ V}$$
+        $$V_{GS1,2} = V_{TH,n} + V_{ov1,2} = 0.7 + 0.273 = 0.973\text{ V}$$
+        $$(V_{\text{in,CM}})_{\min} = V_{P,\min} + V_{GS1,2} = 0.4 + 0.973 = 1.373\text{ V} \approx 1.37\text{ V}$$
+      </div>
+
+      <h3>四、令 $V_{\text{in,CM}} = 1.373\text{ V}$，求两电路的最大输出电压摆幅</h3>
+      <div class="two-col-equal">
+        <div class="sub-card">
+          <div class="sub-card-head">
+            <span class="sub-badge">图 4.32(a)</span>
+            <span class="sub-card-title">二极管连接负载</span>
+          </div>
+          <p><strong>1. 单端输出上限 $(V_{\text{out1,2}})_{\max}$：</strong><br />
+            当该侧支路电流降为 $0$ 时，二极管连接的 $M_3$（或 $M_4$）处于导通临界边缘 $|V_{GS}| = |V_{TH,p}|$，输出最高只能升到：
+            $$(V_{\text{out1,2}})_{\max} = V_{DD} - |V_{TH,p}| = 3.0 - 0.8 = 2.20\text{ V}$$
+          </p>
+          <p><strong>2. 单端输出下限 $(V_{\text{out1,2}})_{\min}$（检查两个约束）：</strong></p>
+          <ul>
+            <li><strong>约束①（$M_1$ 不进入线性区）</strong>：
+              $$V_{\text{out,min1}} = V_{\text{in,CM}} - V_{TH,n} = 1.373 - 0.7 = 0.673\text{ V}$$
+            </li>
+            <li><strong>约束②（全部尾电流 $I_{SS}=1\text{ mA}$ 流经 $M_3$）</strong>：此时 $M_3$ 的电流是静态时的 2 倍，输出被 $M_3$ 的 $|V_{GS3}|$ 钉在：
+              $$|V_{ov3}|_{I_{SS}} = \sqrt{\frac{2 I_{SS}}{\mu_p C_{ox} (W/L)_P}} = \sqrt{\frac{2 \times 1\text{ mA}}{38.35\ \mu\text{A/V}^2 \times 50}} \approx 1.021\text{ V}$$
+              $$V_{\text{out,min2}} = V_{DD} - |V_{TH,p}| - |V_{ov3}|_{I_{SS}} = 3.0 - 0.8 - 1.021 = 1.179\text{ V}$$
+            </li>
+          </ul>
+          <p>取更严格者：$(V_{\text{out1,2}})_{\min} = \max(0.673,\ 1.179) = 1.179\text{ V}$（约 $1.18\text{ V}$）。</p>
+          <p><strong>3. 最大摆幅：</strong><br />
+            单端摆幅 $= 2.20 - 1.179 = 1.021\text{ V}$；<br />
+            <strong>差动摆幅 $= 2 \times 1.021 \approx 2.04\text{ V}$</strong>。
+          </p>
+        </div>
+
+        <div class="sub-card">
+          <div class="sub-card-head">
+            <span class="sub-badge">图 4.32(b)</span>
+            <span class="sub-card-title">电流源负载</span>
+          </div>
+          <p><strong>1. 单端输出上限 $(V_{\text{out1,2}})_{\max}$：</strong><br />
+            负载 $M_3, M_4$ 始终为恒流源（$I_{D3,4} = I_{SS}/2 = 0.5\text{ mA}$），保持 $M_3, M_4$ 不进入线性区只需留出 1 个过驱动电压 $|V_{ov3,4}|$（不必像二极管连接那样额外浪费一个 $|V_{TH,p}|$！）：
+            $$|V_{ov3,4}| = \sqrt{\frac{2 \times 0.5\text{ mA}}{38.35\ \mu\text{A/V}^2 \times 50}} \approx 0.722\text{ V}$$
+            $$(V_{\text{out1,2}})_{\max} = V_{DD} - |V_{ov3,4}| = 3.0 - 0.722 = 2.278\text{ V} \approx 2.28\text{ V}$$
+          </p>
+          <p><strong>2. 单端输出下限 $(V_{\text{out1,2}})_{\min}$：</strong><br />
+            由输入管 $M_1, M_2$ 保持饱和决定：
+            $$(V_{\text{out1,2}})_{\min} = V_{\text{in,CM}} - V_{TH,n} = 1.373 - 0.7 = 0.673\text{ V} \approx 0.67\text{ V}$$
+          </p>
+          <p><strong>3. 最大摆幅：</strong><br />
+            单端摆幅 $= 2.278 - 0.673 = 1.605\text{ V}$；<br />
+            <strong>差动摆幅 $= 2 \times 1.605 \approx 3.21\text{ V}$</strong>。<br />
+            <span style="font-size: 13px; color: var(--ink-light);">（注：若中间结果先四舍五入取 $2.28$ 与 $0.67$，得 $2(2.28-0.67)=3.22\text{ V}$，与参考答案一致。）</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Visual Headroom Comparison SVG -->
+      <div class="svg-box">
+        <svg viewBox="0 0 780 185" width="760" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
+          <text x="390" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">单端输出电压余度与可用摆幅直观对比（0 V → 3.0 V）</text>
+          <!-- Axis ticks -->
+          <line x1="140" y1="150" x2="720" y2="150" stroke="#64748b" stroke-width="1.4" />
+          <!-- scale: 0V=140, 3V=720 => 193.33 px/V -->
+          <g font-size="11.5" fill="#475569" text-anchor="middle">
+            <line x1="140" y1="146" x2="140" y2="154" stroke="#64748b" /><text x="140" y="168">0 V</text>
+            <line x1="236.7" y1="146" x2="236.7" y2="154" stroke="#64748b" /><text x="236.7" y="168">0.5 V</text>
+            <line x1="333.3" y1="146" x2="333.3" y2="154" stroke="#64748b" /><text x="333.3" y="168">1.0 V</text>
+            <line x1="430" y1="146" x2="430" y2="154" stroke="#64748b" /><text x="430" y="168">1.5 V</text>
+            <line x1="526.7" y1="146" x2="526.7" y2="154" stroke="#64748b" /><text x="526.7" y="168">2.0 V</text>
+            <line x1="623.3" y1="146" x2="623.3" y2="154" stroke="#64748b" /><text x="623.3" y="168">2.5 V</text>
+            <line x1="720" y1="146" x2="720" y2="154" stroke="#64748b" /><text x="720" y="168">3.0 V (V<tspan dy="2" font-size="8">DD</tspan><tspan dy="-2">)</tspan></text>
+          </g>
+
+          <!-- Bar A: Diode load -->
+          <text x="128" y="66" text-anchor="end" font-size="13" font-weight="700" fill="#1e3a8a">图 4.32(a)</text>
+          <text x="128" y="81" text-anchor="end" font-size="11" fill="#64748b">二极管负载</text>
+          <!-- 0 to 0.673: M1 triode (140 -> 270.1) -->
+          <rect x="140" y="45" width="130.1" height="34" fill="#fee2e2" stroke="#fca5a5" />
+          <text x="205" y="66" text-anchor="middle" font-size="10.5" fill="#991b1b">M1 线性区</text>
+          <!-- 0.673 to 1.179: unreachable due to M3 @ Iss (270.1 -> 367.9) -->
+          <rect x="270.1" y="45" width="97.8" height="34" fill="#fef3c7" stroke="#fcd34d" />
+          <text x="319" y="66" text-anchor="middle" font-size="10.5" fill="#92400e">M3 钳位</text>
+          <!-- 1.179 to 2.20: usable swing (367.9 -> 565.3) -->
+          <rect x="367.9" y="45" width="197.4" height="34" fill="#2563eb" rx="3" />
+          <text x="466.6" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">单端 1.02 V（差动 2.04 V）</text>
+          <!-- 2.20 to 3.0: |Vthp| drop (565.3 -> 720) -->
+          <rect x="565.3" y="45" width="154.7" height="34" fill="#e2e8f0" stroke="#cbd5e1" />
+          <text x="642.6" y="66" text-anchor="middle" font-size="10.5" fill="#475569">|V<tspan dy="2" font-size="8">TH,p</tspan><tspan dy="-2">| 损耗 (0.8 V)</tspan></text>
+
+          <!-- Bar B: Current source load -->
+          <text x="128" y="116" text-anchor="end" font-size="13" font-weight="700" fill="#0f766e">图 4.32(b)</text>
+          <text x="128" y="131" text-anchor="end" font-size="11" fill="#64748b">电流源负载</text>
+          <!-- 0 to 0.673 (140 -> 270.1) -->
+          <rect x="140" y="95" width="130.1" height="34" fill="#fee2e2" stroke="#fca5a5" />
+          <text x="205" y="116" text-anchor="middle" font-size="10.5" fill="#991b1b">M1 线性区</text>
+          <!-- 0.673 to 2.278 (270.1 -> 580.4) -->
+          <rect x="270.1" y="95" width="310.3" height="34" fill="#0f766e" rx="3" />
+          <text x="425.2" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">单端 1.605 V（差动 3.21 V）</text>
+          <!-- 2.278 to 3.0 (580.4 -> 720) -->
+          <rect x="580.4" y="95" width="139.6" height="34" fill="#e2e8f0" stroke="#cbd5e1" />
+          <text x="650.2" y="116" text-anchor="middle" font-size="10.5" fill="#475569">|V<tspan dy="2" font-size="8">ov3,4</tspan><tspan dy="-2">| (0.72 V)</tspan></text>
+        </svg>
+      </div>
+
+      <div class="answer-box">
+        <strong class="box-title">习题 4.14 最终结论汇总</strong>
+        <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>性能指标</th>
+              <th>图 4.32(a) 二极管负载</th>
+              <th>图 4.32(b) 电流源负载</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>差动电压增益 $A_v$</td>
+              <td>近似 <strong>$-2.65$</strong>（$-\sqrt{7}$）；计入 $r_o$ 精确值 <strong>$-2.47$</strong></td>
+              <td><strong>$-36.64$</strong>（约 $-36.6$）</td>
+            </tr>
+            <tr>
+              <td>最小允许输入共模电压 $(V_{\text{in,CM}})_{\min}$</td>
+              <td><strong>$1.373\text{ V}$</strong>（约 $1.37\text{ V}$）</td>
+              <td><strong>$1.373\text{ V}$</strong>（约 $1.37\text{ V}$）</td>
+            </tr>
+            <tr>
+              <td>单端输出范围 $[V_{\min},\ V_{\max}]$</td>
+              <td>$[1.179\text{ V},\ 2.200\text{ V}]$（单端 $1.021\text{ V}$）</td>
+              <td>$[0.673\text{ V},\ 2.278\text{ V}]$（单端 $1.605\text{ V}$）</td>
+            </tr>
+            <tr>
+              <td>最大差动输出电压摆幅</td>
+              <td><strong>$2.04\text{ V}$</strong></td>
+              <td><strong>$3.21\text{ V}$</strong>（四舍五入计约 $3.22\text{ V}$）</td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PROBLEM 4.16(a) ==================== -->
+    <section class="card" id="p4-16">
+      <div class="problem-header">
+        <h2 class="problem-title"><span class="prob-num">习题 4.16(a)</span> 图 4.38 五种对称差动电路的大信号传输草图</h2>
+        <span class="prob-tag">大信号差动扫描 · 教材第 109 页</span>
+      </div>
+
+      <div class="statement">
+        <span class="statement-label">原题题干</span>
+        设图 4.38 所示的电路都是对称的，画出以下情况中 $V_{\text{out}}$ 的草图：<br />
+        <strong>(a)</strong> $V_{\text{in1}}$ 和 $V_{\text{in2}}$ 为差动信号，且从 $0$ 变化到 $V_{DD}$。<br />
+        <span style="font-size: 13px; color: var(--ink-light);">（注：本次作业仅要求完成 (a) 小问。）</span>
+      </div>
+
+      <div class="fig-wrap">
+        <img src="images/ch4_4.16_4.18_图4.38.png" alt="图 4.38" class="lg" />
+        <div class="fig-caption">教材原图 4.38（第 109 页，共 5 个对称电路）</div>
+      </div>
+
+      <div class="intuition">
+        <strong class="box-title">统一画图三步法（学会这套方法，任何差动对传输曲线都能直接画对！）</strong>
+        定义差动输入 $V_{\text{id}} = V_{\text{in1}} - V_{\text{in2}}$（当 $V_{\text{in1}}$ 从 $0 \to V_{DD}$ 且 $V_{\text{in2}}$ 反向从 $V_{DD} \to 0$ 时，$V_{\text{id}}$ 围绕共模 $V_{DD}/2$ 从 $-V_{DD}$ 扫到 $+V_{DD}$），差动输出 $V_{\text{out}} = V_{\text{out1}} - V_{\text{out2}}$：
+        <ol style="margin-bottom: 0;">
+          <li><strong>定对称性</strong>：五个电路均完全左右对称 $\implies$ $V_{\text{id}} = 0$ 时必有 $V_{\text{out}} = 0$，且曲线关于原点<strong>奇对称</strong>（$V_{\text{out}}(-V_{\text{id}}) = -V_{\text{out}}(V_{\text{id}})$），因此只需彻底弄清 $V_{\text{id}} \ge 0$（右侧半支）即可镜像出完整图形！</li>
+          <li><strong>看中心斜率</strong>：$V_{\text{id}} = 0$ 附近的斜率就是习题 4.18 的小信号差动增益 $A_v$！增益越大（如 (b)），过零点跌落越陡；增益越小（如 (a)、(e)），过零点越平缓。</li>
+          <li><strong>找大信号拐点与极限平台</strong>：随着 $V_{\text{id}}$ 增大，$I_{D1}$ 升、$I_{D2}$ 降。观察究竟是 <strong>$M_2$ 先关断</strong>（在 $V_{\text{id}} = \Delta V_{\text{in1}} = \sqrt{2}(V_{GS1,2} - V_{TH,n})$ 处，全部 $I_{SS}$ 切入 $M_1$），还是<strong>增益过高导致 $M_1/M_4$ 提前进入线性区钳位</strong>。当 $V_{\text{in1}} \to V_{DD}$ 时，源极电位 $V_P$ 跟随抬高，尾管 $M_5$ 受 $\lambda$ 效应影响使 $I_{SS}$ 略微增大，因此饱和平台往往带有极其轻微的向下微斜。</li>
+        </ol>
+      </div>
+
+      <div class="sub-grid">
+
+        <!-- 4.16(a) - (a) -->
+        <div class="sub-card">
+          <div class="sub-card-head">
+            <span class="sub-badge">图 4.38(a)</span>
+            <span class="sub-card-title">二极管连接负载 + 输出端跨接电阻 $R_1$</span>
+          </div>
+          <div class="two-col">
+            <div>
+              <ul>
+                <li><strong>原点附近</strong>：跨接电阻 $R_1$ 与 $1/g_{m3}$ 并联进一步拉低增益（$A_v \approx -g_{m1}(g_{m3}^{-1} \| R_1/2)$），因此 $V_{\text{out}}$ 随 $V_{\text{id}}$ 增大以较平缓的负斜率下降。</li>
+                <li><strong>拐点（$V_{\text{id}} = \Delta V_{\text{in1}} = \sqrt{2} V_{ov1,2}$）</strong>：$M_2$ 关断，$I_{D1} = I_{SS}$。注意此时<strong>并非 $M_4$ 关断</strong>——因为 $V_{\text{out2}} > V_{\text{out1}}$，右侧 $M_4$ 仍提供一股电流经 $R_1$ 流向 $M_1$（与 $M_3$ 分担 $I_{SS}$），从而输出差压 $V_{\text{out}} = -I_{R1} R_1$ 被稳定钳位在一个负值平台上。</li>
+                <li><strong>极大 $V_{\text{id}}$ 段</strong>：$V_{\text{in1}}$ 继续升高至 $V_{DD}$ 时，源极 $V_P$ 升高，$M_1$ 进入线性区但总电流仍受 $M_5$ 控制（因 $\lambda_5$ 使 $I_{SS}$ 略微增大），故平台呈轻微向下倾斜。</li>
+              </ul>
+            </div>
+            <div class="svg-box" style="margin: 0;">
+              <svg viewBox="0 0 360 220" width="350" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
+                <defs>
+                  <marker id="a16" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+                  </marker>
+                </defs>
+                <!-- axes -->
+                <line x1="20" y1="110" x2="342" y2="110" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
+                <line x1="180" y1="206" x2="180" y2="16" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
+                <text x="188" y="24" font-size="13" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">out</tspan></text>
+                <text x="344" y="104" text-anchor="end" font-size="12" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">id</tspan></text>
+                <!-- guides -->
+                <line x1="242" y1="110" x2="242" y2="174" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
+                <line x1="118" y1="46" x2="118" y2="110" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
+                <!-- odd symmetric curve -->
+                <path d="M 38 41 L 118 46 C 148 52, 164 82, 180 110 C 196 138, 212 168, 242 174 L 322 179" fill="none" stroke="#1d4ed8" stroke-width="2.6" />
+                <circle cx="242" cy="174" r="3.2" fill="#be123c" />
+                <text x="242" y="99" text-anchor="middle" font-size="10.5" font-weight="600" fill="#be123c">+ΔV<tspan dy="2" font-size="8">in1</tspan></text>
+                <text x="118" y="124" text-anchor="middle" font-size="10.5" fill="#64748b">−ΔV<tspan dy="2" font-size="8">in1</tspan></text>
+                <text x="282" y="164" text-anchor="middle" font-size="10.5" fill="#475569">M<tspan dy="2" font-size="8">2</tspan><tspan dy="-2"> 截止，平台微倾</tspan></text>
+                <text x="322" y="124" text-anchor="middle" font-size="10.5" fill="#475569">+V<tspan dy="2" font-size="8">DD</tspan></text>
+                <text x="38" y="124" text-anchor="middle" font-size="10.5" fill="#475569">−V<tspan dy="2" font-size="8">DD</tspan></text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4.16(a) - (b) -->
+        <div class="sub-card">
+          <div class="sub-card-head">
+            <span class="sub-badge">图 4.38(b)</span>
+            <span class="sub-card-title">源极退化 PMOS 共源共栅负载（高增益型）</span>
+          </div>
+          <div class="two-col">
+            <div>
+              <ul>
+                <li><strong>原点附近（极陡峭）</strong>：负载阻抗高达 $g_{m3} r_{o3} R_1$，差动增益 $|A_v| \approx g_{m1}(r_{o1} \| g_{m3} r_{o3} R_1)$ 极大，因此极小的 $V_{\text{id}}$ 就会使 $V_{\text{out}}$ 剧烈跳变！</li>
+                <li><strong>提前钳位</strong>：早在 $M_2$ 完全关断之前，$V_{\text{out1}}$ 已迅速跌至低位迫使 $M_1$ 进入线性区（最低逼近 $V_{ov5}$），同时 $V_{\text{out2}}$ 迅速升高迫使 $M_4$ 进入线性区并逼近 $V_{DD}$。</li>
+                <li><strong>极限平台</strong>：曲线呈现近乎“阶跃型（tanh 极陡）”的深饱和平台，最大输出幅值接近 $\pm(V_{DD} - V_{\text{out,min}})$，是五个电路中<strong>过零最陡、摆幅最大</strong>的一个。</li>
+              </ul>
+            </div>
+            <div class="svg-box" style="margin: 0;">
+              <svg viewBox="0 0 360 220" width="350" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
+                <line x1="20" y1="110" x2="342" y2="110" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
+                <line x1="180" y1="206" x2="180" y2="16" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
+                <text x="188" y="24" font-size="13" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">out</tspan></text>
+                <text x="344" y="104" text-anchor="end" font-size="12" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">id</tspan></text>
+                <!-- very steep curve -->
+                <path d="M 38 30 L 160 32 C 172 34, 176 70, 180 110 C 184 150, 188 186, 200 188 L 322 190" fill="none" stroke="#0f766e" stroke-width="2.6" />
+                <text x="262" y="176" text-anchor="middle" font-size="10.5" fill="#0f766e">高增益陡降 → M<tspan dy="2" font-size="8">1</tspan><tspan dy="-2">, M</tspan><tspan dy="2" font-size="8">4</tspan><tspan dy="-2"> 进线性区钳位</tspan></text>
+                <text x="322" y="124" text-anchor="middle" font-size="10.5" fill="#475569">+V<tspan dy="2" font-size="8">DD</tspan></text>
+                <text x="38" y="124" text-anchor="middle" font-size="10.5" fill="#475569">−V<tspan dy="2" font-size="8">DD</tspan></text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4.16(a) - (c) -->
+        <div class="sub-card">
+          <div class="sub-card-head">
+            <span class="sub-badge">图 4.38(c)</span>
+            <span class="sub-card-title">PMOS 电流源负载 + 输出端跨接电阻 $R_1$</span>
+          </div>
+          <div class="two-col">
+            <div>
+              <ul>
+                <li><strong>工作原理</strong>：$M_3, M_4$ 提供恒定上拉电流（对称偏置时为 $I_{SS}/2$）。输入差动不平衡时，电流差 $\Delta I = \frac{I_{D1}-I_{D2}}{2}$ 全部从右侧经 $R_1$ 流向左侧，故在晶体管饱和范围内满足：
+                  $$V_{\text{out}} = V_{\text{out1}} - V_{\text{out2}} = -\Delta I \cdot R_1 = -\frac{I_{D1} - I_{D2}}{2} R_1$$
+                </li>
+                <li><strong>中心斜率</strong>：$A_v = -g_{m1}(r_{o1} \| r_{o3} \| R_1/2)$，通常比 (b) 缓、比 (a) 陡。</li>
+                <li><strong>平台限幅</strong>：若 $R_1$ 较小，在 $V_{\text{id}} = \Delta V_{\text{in1}}$ 处 $M_2$ 关断，输出稳定在 $-\frac{I_{SS}}{2} R_1$；若 $R_1$ 较大，则在到达 $\Delta V_{\text{in1}}$ 前 $M_1$ 或 $M_4$ 已先进入线性区并钳位（曲线平滑饱和）。</li>
+              </ul>
+            </div>
+            <div class="svg-box" style="margin: 0;">
+              <svg viewBox="0 0 360 220" width="350" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
+                <line x1="20" y1="110" x2="342" y2="110" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
+                <line x1="180" y1="206" x2="180" y2="16" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
+                <text x="188" y="24" font-size="13" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">out</tspan></text>
+                <text x="344" y="104" text-anchor="end" font-size="12" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">id</tspan></text>
+                <!-- moderate-steep curve -->
+                <path d="M 38 38 L 136 42 C 158 46, 170 76, 180 110 C 190 144, 202 174, 224 178 L 322 182" fill="none" stroke="#2563eb" stroke-width="2.6" />
+                <text x="270" y="168" text-anchor="middle" font-size="10.5" fill="#475569">−(I<tspan dy="2" font-size="8">SS</tspan><tspan dy="-2">/2)R</tspan><tspan dy="2" font-size="8">1</tspan><tspan dy="-2"> 或线性区钳位</tspan></text>
+                <text x="322" y="124" text-anchor="middle" font-size="10.5" fill="#475569">+V<tspan dy="2" font-size="8">DD</tspan></text>
+                <text x="38" y="124" text-anchor="middle" font-size="10.5" fill="#475569">−V<tspan dy="2" font-size="8">DD</tspan></text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4.16(a) - (d) -->
+        <div class="sub-card">
+          <div class="sub-card-head">
+            <span class="sub-badge">图 4.38(d)</span>
+            <span class="sub-card-title">自偏置共模反馈（$R_1, R_2$ 中点接 $M_3, M_4$ 栅极）</span>
+          </div>
+          <div class="two-col">
+            <div>
+              <ul>
+                <li><strong>精巧机制</strong>：$R_1 = R_2$ 串联在两输出端之间，其中点电位恰好是<strong>输出共模电平</strong> $\frac{V_{\text{out1}} + V_{\text{out2}}}{2}$！将其接至 $M_3, M_4$ 公共栅极，构成自动共模负反馈，使 $M_3, M_4$ 的总电流自动锁定等于 $I_{SS}$（平衡时 $I_{D3}=I_{D4}=I_{SS}/2$），完美解决了 (c) 的共模偏置敏感问题。</li>
+                <li><strong>差动大信号响应</strong>：对纯差动信号，中点电位近似不变（虚地），$M_3, M_4$ 相当于恒流源，电流差 $\Delta I = \frac{I_{D1}-I_{D2}}{2}$ 流经总电阻 $R_1 + R_2 = 2R_1$，得到 $V_{\text{out}} = -(I_{D1}-I_{D2}) R_1$。</li>
+                <li><strong>拐点与平台</strong>：斜率为 $-g_{m1}(r_{o1} \| r_{o3} \| R_1)$；在 $V_{\text{id}} = \Delta V_{\text{in1}}$ 处 $M_2$ 关断，若器件未进线性区，输出钳位在 $\approx -I_{SS} R_1$（若 $I_{SS} R_1$ 过大则由 $M_1/M_4$ 线性区限幅）。</li>
+              </ul>
+            </div>
+            <div class="svg-box" style="margin: 0;">
+              <svg viewBox="0 0 360 220" width="350" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
+                <line x1="20" y1="110" x2="342" y2="110" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
+                <line x1="180" y1="206" x2="180" y2="16" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
+                <text x="188" y="24" font-size="13" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">out</tspan></text>
+                <text x="344" y="104" text-anchor="end" font-size="12" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">id</tspan></text>
+                <line x1="238" y1="110" x2="238" y2="178" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
+                <line x1="122" y1="42" x2="122" y2="110" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
+                <path d="M 38 38 L 122 42 C 152 48, 166 78, 180 110 C 194 142, 208 172, 238 178 L 322 182" fill="none" stroke="#7c3aed" stroke-width="2.6" />
+                <circle cx="238" cy="178" r="3.2" fill="#be123c" />
+                <text x="238" y="99" text-anchor="middle" font-size="10.5" font-weight="600" fill="#be123c">+ΔV<tspan dy="2" font-size="8">in1</tspan></text>
+                <text x="278" y="166" text-anchor="middle" font-size="10.5" fill="#475569">≈ −I<tspan dy="2" font-size="8">SS</tspan><tspan dy="-2">R</tspan><tspan dy="2" font-size="8">1</tspan><tspan dy="-2"> (M</tspan><tspan dy="2" font-size="8">2</tspan><tspan dy="-2">截止)</tspan></text>
+                <text x="322" y="124" text-anchor="middle" font-size="10.5" fill="#475569">+V<tspan dy="2" font-size="8">DD</tspan></text>
+                <text x="38" y="124" text-anchor="middle" font-size="10.5" fill="#475569">−V<tspan dy="2" font-size="8">DD</tspan></text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4.16(a) - (e) -->
+        <div class="sub-card">
+          <div class="sub-card-head">
+            <span class="sub-badge">图 4.38(e)</span>
+            <span class="sub-card-title">电阻串接于漏-栅回路的修正二极管负载（重点辨析！）</span>
+          </div>
+          <div class="two-col">
+            <div>
+              <p>左支路中 $I_{D3} = I_{D1}$，且 $M_3$ 栅极接在 $R_1$ 下端（$M_1$ 漏极），因此单端输出可直接写出精确大信号方程：</p>
+              <div class="formula-block" style="padding: 6px 10px;">
+                $$V_{\text{out1}} = V_{G3} + I_{D1} R_1 = V_{DD} - |V_{TH,p}| - \sqrt{\frac{2 I_{D1}}{\mu_p C_{ox} (W/L)_3}} + I_{D1} R_1$$
+              </div>
+              <ul>
+                <li><strong>关键物理竞争</strong>：当 $I_{D1}$ 增大时，$-|V_{ov3}|$ 把 $V_{\text{out1}}$ 往<strong>下</strong>拉，而 $+I_{D1} R_1$ 把 $V_{\text{out1}}$ 往<strong>上</strong>顶！求导得 $\frac{d V_{\text{out1}}}{d I_{D1}} = -\frac{1}{g_{m3}} + R_1$。</li>
+                <li><strong>常规情况（$g_{m3} R_1 < 1$，实线，教材默认）</strong>：下拉占优，$V_{\text{out}}$ 随 $V_{\text{id}}$ 增大单调下降，直至 $V_{\text{id}} = \Delta V_{\text{in1}}$ 处 $M_2$ 关断，进入平台 $V_{\text{out}} = I_{SS} R_1 - \sqrt{\frac{2 I_{SS}}{\mu_p C_{ox}(W/L)_3}}$。</li>
+                <li><strong>大电阻情况（$g_{m3} R_1 > 1$，虚线补充）</strong>：上顶压降反超，原点斜率变为<strong>正值</strong>（同相放大）！</li>
+              </ul>
+            </div>
+            <div class="svg-box" style="margin: 0;">
+              <svg viewBox="0 0 360 225" width="350" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
+                <line x1="20" y1="110" x2="342" y2="110" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
+                <line x1="180" y1="210" x2="180" y2="16" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
+                <text x="188" y="24" font-size="13" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">out</tspan></text>
+                <text x="344" y="104" text-anchor="end" font-size="12" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">id</tspan></text>
+                <line x1="242" y1="110" x2="242" y2="170" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
+                <line x1="118" y1="50" x2="118" y2="110" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
+                <!-- Standard case gm3*R1 < 1 -->
+                <path d="M 38 46 L 118 50 C 148 58, 165 86, 180 110 C 195 134, 212 162, 242 170 L 322 174" fill="none" stroke="#1d4ed8" stroke-width="2.6" />
+                <!-- Large R1 case gm3*R1 > 1 (dashed) -->
+                <path d="M 38 152 L 118 148 C 148 142, 165 126, 180 110 C 195 94, 212 78, 242 72 L 322 68" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5,4" />
+                <circle cx="242" cy="170" r="3.2" fill="#be123c" />
+                <text x="242" y="100" text-anchor="middle" font-size="10.5" font-weight="600" fill="#be123c">+ΔV<tspan dy="2" font-size="8">in1</tspan></text>
+                <text x="275" y="188" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1d4ed8">g<tspan dy="2" font-size="8">m3</tspan><tspan dy="-2">R</tspan><tspan dy="2" font-size="8">1</tspan><tspan dy="-2"> &lt; 1（常规反相）</tspan></text>
+                <text x="275" y="58" text-anchor="middle" font-size="10" fill="#b45309">若 g<tspan dy="2" font-size="8">m3</tspan><tspan dy="-2">R</tspan><tspan dy="2" font-size="8">1</tspan><tspan dy="-2"> &gt; 1（同相）</tspan></text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== PROBLEM 4.18 ==================== -->
+    <section class="card" id="p4-18">
+      <div class="problem-header">
+        <h2 class="problem-title"><span class="prob-num">习题 4.18</span> 图 4.38 与图 4.39 全部 8 个电路的小信号差动增益</h2>
+        <span class="prob-tag">小信号半边电路法 · 教材第 110 页</span>
+      </div>
+
+      <div class="statement">
+        <span class="statement-label">原题题干</span>
+        设图 4.38 和图 4.39 电路中，所有晶体管都处于饱和态，$\lambda \neq 0$，计算每个电路的小信号差动电压增益。
+      </div>
+
+      <div class="fig-wrap">
+        <img src="images/ch4_4.18_图4.39.png" alt="图 4.39" class="lg" />
+        <div class="fig-caption">教材原图 4.39（第 110 页，共 3 个电路；图 4.38 见上题）</div>
+      </div>
+
+      <div class="intuition">
+        <strong class="box-title">小信号差动半边电路万能规则</strong>
+        所有电路均左右完全对称，定义差动输入 $v_{\text{id}} = v_{\text{in1}} - v_{\text{in2}}$、差动输出 $v_{\text{out}} = v_{\text{out1}} - v_{\text{out2}}$。在纯差动激励下（$v_{\text{in1}} = +v_{\text{id}}/2$，$v_{\text{in2}} = -v_{\text{id}}/2$）：
+        <ul style="margin-bottom: 0;">
+          <li>凡位于对称轴上的公共节点（如尾电流源顶部节点、串联电阻 $R_1, R_2$ 的中点），小信号电位恒为 $0$（<strong>交流虚地</strong>）；</li>
+          <li>凡跨越对称轴连接的单个电阻 $R_1$，其中点电位为 $0$，等效拆成左右各一个 <strong>$R_1/2$ 接地</strong>；</li>
+          <li>只分析左半边电路（输入 $v_{\text{id}}/2$，输出 $v_{\text{out}}/2$），其增益 $\frac{v_{\text{out}}/2}{v_{\text{id}}/2}$ 即等于整个差动电路的差动增益 $A_v = \frac{v_{\text{out}}}{v_{\text{id}}}$！</li>
+        </ul>
+      </div>
+
+      <!-- PART A: Fig 4.38 -->
+      <h3>Part A：图 4.38 的五个电路</h3>
+
+      <div class="sub-grid">
+        <!-- 4.38(a) -->
+        <div class="sub-card">
+          <div class="sub-card-head">
+            <span class="sub-badge">图 4.38(a)</span>
+            <span class="sub-card-title">二极管负载 + 输出跨接 $R_1$</span>
+          </div>
+          <p><strong>半边电路分析</strong>：$M_1$ 源极接虚地；输出端接二极管连接的 $M_3$（小信号电阻为 $\frac{1}{g_{m3}} \| r_{o3}$），同时跨接电阻 $R_1$ 从中点劈开为 $\frac{R_1}{2}$ 接地，再加上 $M_1$ 自身输出电阻 $r_{o1}$。</p>
+          <div class="formula-block">
+            $$A_v = -g_{m1}\left(\frac{1}{g_{m3}} \parallel \frac{R_1}{2} \parallel r_{o1} \parallel r_{o3}\right)$$
+            $$\text{当 } r_{o1}, r_{o3} \gg \frac{1}{g_{m3}}, \frac{R_1}{2} \text{ 时：}\quad A_v \approx -g_{m1}\left(\frac{1}{g_{m3}} \parallel \frac{R_1}{2}\right) = -\frac{g_{m1} R_1}{2 + g_{m3} R_1}$$
+          </div>
+        </div>
+
+        <!-- 4.38(b) -->
+        <div class="sub-card">
+          <div class="sub-card-head">
+            <span class="sub-badge">图 4.38(b)</span>
+            <span class="sub-card-title">源极退化 PMOS 共源共栅负载</span>
+          </div>
+          <p><strong>半边电路分析</strong>：$M_1$ 漏极向上看，是一个“源极串联电阻 $R_1$（接 $V_{DD}$ 即交流地）的 PMOS 管 $M_3$”。回顾第三章源极负反馈输出阻抗公式，从 $M_3$ 漏极向上看进去的等效电阻为：</p>
+          <div class="formula-block">
+            $$R_{\text{up}} = \big[1 + (g_{m3} + g_{mb3}) r_{o3}\big] R_1 + r_{o3}$$
+            $$A_v = -g_{m1}\big(r_{o1} \parallel R_{\text{up}}\big) = -g_{m1}\Big\{r_{o1} \parallel \big([1 + (g_{m3}+g_{mb3})r_{o3}]R_1 + r_{o3}\big)\Big\}$$
+          </div>
+          <p style="font-size: 14px; color: var(--ink-muted);">
+            若忽略体效应（$\gamma = 0 \Rightarrow g_{mb3} = 0$，教材参考答案默认口径），即 $A_v = -g_{m1}\big[r_{o1} \parallel (g_{m3} r_{o3} R_1 + R_1 + r_{o3})\big] \approx -g_{m1}(r_{o1} \parallel g_{m3} r_{o3} R_1)$。
+          </p>
+        </div>
+
+        <!-- 4.38(c) -->
+        <div class="sub-card">
+          <div class="sub-card-head">
+            <span class="sub-badge">图 4.38(c)</span>
+            <span class="sub-card-title">PMOS 电流源负载 + 输出跨接 $R_1$</span>
+          </div>
+          <p><strong>半边电路分析</strong>：$M_3$ 栅极接恒压 $V_{b2}$（交流地），其本身只提供输出电阻 $r_{o3}$；跨接电阻 $R_1$ 劈半为 $\frac{R_1}{2}$ 接地；并联 $M_1$ 输出电阻 $r_{o1}$：</p>
+          <div class="formula-block">
+            $$A_v = -g_{m1}\left(r_{o1} \parallel r_{o3} \parallel \frac{R_1}{2}\right)$$
+          </div>
+        </div>
+
+        <!-- 4.38(d) -->
+        <div class="sub-card">
+          <div class="sub-card-head">
+            <span class="sub-badge">图 4.38(d)</span>
+            <span class="sub-card-title">自偏置共模反馈（$R_1=R_2$ 中点接 $M_3, M_4$ 栅极）</span>
+          </div>
+          <p><strong>半边电路分析</strong>：$R_1$ 与 $R_2$ 对称串联，其中点位于对称轴上，对差动信号是<strong>交流虚地</strong>！因此 $M_3$ 栅极直接接交流地（小信号电流源 $g_{m3} v_{gs3} = 0$，仅剩 $r_{o3}$），同时 $R_1$ 的右端也接交流地！故半边输出阻抗为 $r_{o1} \| r_{o3} \| R_1$：</p>
+          <div class="formula-block">
+            $$A_v = -g_{m1}\big(r_{o1} \parallel r_{o3} \parallel R_1\big)$$
+          </div>
+        </div>
+
+        <!-- 4.38(e) -->
+        <div class="sub-card">
+          <div class="sub-card-head">
+            <span class="sub-badge">图 4.38(e)</span>
+            <span class="sub-card-title">漏-栅串接电阻 $R_1$ 的修正二极管负载（逐步 KCL 推导）</span>
+          </div>
+          <div class="two-col">
+            <div>
+              <p><strong>半边电路分析</strong>：设 $M_1$ 漏极（即 $M_3$ 栅极）小信号电压为 $v_x$，输出端（$M_3$ 漏极）小信号电压为 $v_{\text{out1}} = v_{\text{out}}/2$。因为 $M_3$ 源极接交流地，其受控电流源由 $v_x$ 控制（$v_{gs3} = v_x$，当 $v_x \uparrow$ 时 PMOS 电流减小，等效有一股 $g_{m3} v_x$ 从输出节点流出到交流地）。</p>
+              <p>分别对节点 $v_x$ 和输出节点 $v_{\text{out1}}$ 列 KCL（流出为正）：</p>
+              <div class="formula-block">
+                $$\text{节点 } v_x:\quad \frac{v_x}{r_{o1}} + \frac{v_x - v_{\text{out1}}}{R_1} + g_{m1}\frac{v_{\text{id}}}{2} = 0 \tag{1}$$
+                $$\text{节点 } v_{\text{out1}}:\quad \frac{v_{\text{out1}}}{r_{o3}} + \frac{v_{\text{out1}} - v_x}{R_1} + g_{m3} v_x = 0 \tag{2}$$
+              </div>
+              <p>由 (2) 式整理 $v_x$ 与 $v_{\text{out1}}$ 的关系：</p>
+              <div class="formula-block">
+                $$v_{\text{out1}}\left(\frac{1}{r_{o3}} + \frac{1}{R_1}\right) = v_x\left(\frac{1}{R_1} - g_{m3}\right) \implies v_x = \frac{r_{o3} + R_1}{r_{o3}(1 - g_{m3} R_1)} v_{\text{out1}}$$
+              </div>
+              <p>将 $v_x$ 代入 (1) 式并通分化简（分子中 $R_1 r_{o3}$ 项与 $-r_{o1} r_{o3}$ 的系数正好消去 $r_{o1} r_{o3}$！）：</p>
+              <div class="formula-block">
+                $$\frac{(R_1 + r_{o1})(R_1 + r_{o3}) - r_{o1} r_{o3}(1 - g_{m3} R_1)}{R_1 r_{o1} r_{o3}(1 - g_{m3} R_1)} v_{\text{out1}} = -g_{m1}\frac{v_{\text{id}}}{2}$$
+                $$\implies A_v = \frac{v_{\text{out1}}}{v_{\text{id}}/2} = -\frac{g_{m1} r_{o1} r_{o3} (1 - g_{m3} R_1)}{R_1 + r_{o1} + r_{o3} + g_{m3} r_{o1} r_{o3}}$$
+              </div>
+              <p>当 $g_{m3} r_{o1} r_{o3} \gg R_1 + r_{o1} + r_{o3}$ 时，简化为非常优雅的形式：</p>
+              <div class="formula-block">
+                $$A_v \approx -\frac{g_{m1}}{g_{m3}}\big(1 - g_{m3} R_1\big) = -g_{m1}\left(\frac{1}{g_{m3}} - R_1\right)$$
+              </div>
+            </div>
+            <div class="svg-box" style="margin: 0;">
+              <svg viewBox="0 0 300 280" width="285" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
+                <!-- AC GND top (VDD) -->
+                <line x1="60" y1="22" x2="220" y2="22" stroke="#0f172a" stroke-width="2.2" />
+                <text x="140" y="14" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">AC 地 (V<tspan dy="2" font-size="8.5">DD</tspan><tspan dy="-2">)</tspan></text>
+
+                <!-- ro3 branch -->
+                <line x1="85" y1="22" x2="85" y2="42" stroke="#0f172a" stroke-width="1.6" />
+                <polyline points="85,42 79,47 91,53 79,59 91,65 79,71 91,77 85,82" fill="none" stroke="#0f172a" stroke-width="1.6" />
+                <line x1="85" y1="82" x2="85" y2="104" stroke="#0f172a" stroke-width="1.6" />
+                <text x="72" y="66" text-anchor="end" font-size="12.5" font-weight="600">r<tspan dy="3" font-size="9">o3</tspan></text>
+
+                <!-- gm3*vx current source (pointing UP to AC gnd) -->
+                <line x1="185" y1="22" x2="185" y2="45" stroke="#0f172a" stroke-width="1.6" />
+                <circle cx="185" cy="63" r="18" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.7" />
+                <line x1="185" y1="74" x2="185" y2="54" stroke="#1d4ed8" stroke-width="1.7" />
+                <polygon points="181,56 189,56 185,49" fill="#1d4ed8" />
+                <line x1="185" y1="81" x2="185" y2="104" stroke="#0f172a" stroke-width="1.6" />
+                <text x="208" y="67" font-size="12.5" font-weight="700" fill="#1d4ed8">g<tspan dy="3" font-size="9">m3</tspan><tspan dy="-3">v</tspan><tspan dy="3" font-size="9">x</tspan></text>
+
+                <!-- Node vout1 -->
+                <line x1="85" y1="104" x2="238" y2="104" stroke="#0f172a" stroke-width="1.8" />
+                <circle cx="135" cy="104" r="3" fill="#0f172a" />
+                <circle cx="241" cy="104" r="3.2" fill="#fff" stroke="#0f766e" stroke-width="2" />
+                <text x="248" y="108" font-size="12.5" font-weight="700" fill="#0f766e">v<tspan dy="3" font-size="9">out</tspan><tspan dy="-3">/2</tspan></text>
+
+                <!-- R1 between vout1 and vx -->
+                <line x1="135" y1="104" x2="135" y2="118" stroke="#0f172a" stroke-width="1.6" />
+                <polyline points="135,118 129,123 141,129 129,135 141,141 129,147 141,153 135,158" fill="none" stroke="#be123c" stroke-width="1.8" />
+                <line x1="135" y1="158" x2="135" y2="174" stroke="#0f172a" stroke-width="1.6" />
+                <text x="150" y="142" font-size="12.5" font-weight="700" fill="#be123c">R<tspan dy="3" font-size="9">1</tspan></text>
+
+                <!-- Node vx -->
+                <line x1="85" y1="174" x2="185" y2="174" stroke="#0f172a" stroke-width="1.8" />
+                <circle cx="135" cy="174" r="3" fill="#be123c" />
+                <text x="76" y="178" text-anchor="end" font-size="13" font-weight="700" fill="#be123c">v<tspan dy="3" font-size="9">x</tspan></text>
+
+                <!-- ro1 branch -->
+                <line x1="85" y1="174" x2="85" y2="192" stroke="#0f172a" stroke-width="1.6" />
+                <polyline points="85,192 79,197 91,203 79,209 91,215 79,221 91,227 85,232" fill="none" stroke="#0f172a" stroke-width="1.6" />
+                <line x1="85" y1="232" x2="85" y2="250" stroke="#0f172a" stroke-width="1.6" />
+                <text x="72" y="216" text-anchor="end" font-size="12.5" font-weight="600">r<tspan dy="3" font-size="9">o1</tspan></text>
+
+                <!-- gm1*vid/2 current source (pointing DOWN to GND) -->
+                <line x1="185" y1="174" x2="185" y2="194" stroke="#0f172a" stroke-width="1.6" />
+                <circle cx="185" cy="212" r="18" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.7" />
+                <line x1="185" y1="201" x2="185" y2="221" stroke="#0f766e" stroke-width="1.7" />
+                <polygon points="181,219 189,219 185,226" fill="#0f766e" />
+                <line x1="185" y1="230" x2="185" y2="250" stroke="#0f172a" stroke-width="1.6" />
+                <text x="208" y="216" font-size="12" font-weight="700" fill="#0f766e">g<tspan dy="3" font-size="9">m1</tspan><tspan dy="-3">v</tspan><tspan dy="3" font-size="9">id</tspan><tspan dy="-3">/2</tspan></text>
+
+                <!-- Bottom GND -->
+                <line x1="60" y1="250" x2="220" y2="250" stroke="#0f172a" stroke-width="2" />
+                <line x1="128" y1="250" x2="142" y2="250" stroke="#0f172a" stroke-width="2" />
+                <line x1="123" y1="257" x2="147" y2="257" stroke="#0f172a" stroke-width="1.8" />
+                <line x1="129" y1="263" x2="141" y2="263" stroke="#0f172a" stroke-width="1.6" />
+                <line x1="133" y1="269" x2="137" y2="269" stroke="#0f172a" stroke-width="1.4" />
+              </svg>
+              <div class="fig-caption">图 4.38(e) 半边小信号等效电路</div>
+            </div>
+          </div>
+
+          <div class="pitfall" style="margin-bottom: 0;">
+            <strong class="box-title">参考答案辨析：关于 “$R_1 g_{m3} < 1$” 的真实含义</strong>
+            参考答案在算完图 4.38(e) 后只写了孤零零一句 “$R_1 g_{m3} < 1$”，容易让人误以为超过 1 电路就会失稳！其实这里环路是<strong>纯负反馈</strong>（$v_x \uparrow \Rightarrow I_{D3}\downarrow \Rightarrow v_{\text{out1}}\downarrow \Rightarrow v_x\downarrow$），无论 $g_{m3} R_1$ 多大电路都<strong>完全稳定</strong>！分母 $R_1 + r_{o1} + r_{o3} + g_{m3} r_{o1} r_{o3}$ 恒为正。<br />
+            $g_{m3} R_1 = 1$ 只是增益<strong>过零反号点</strong>：$g_{m3} R_1 < 1$ 时反相放大（$A_v < 0$）；$g_{m3} R_1 = 1$ 时增益恰好为 $0$（$R_1$ 上压降变化恰好抵消 $v_x$ 的变化）；$g_{m3} R_1 > 1$ 时变为同相放大（$A_v > 0$）。
+          </div>
+        </div>
+      </div>
+
+      <!-- PART B: Fig 4.39 -->
+      <h3>Part B：图 4.39 的三个电路</h3>
+
+      <div class="sub-grid">
+        <!-- 4.39(a) -->
+        <div class="sub-card">
+          <div class="sub-card-head">
+            <span class="sub-badge">图 4.39(a)</span>
+            <span class="sub-card-title">二极管负载 + 并联 PMOS 辅助电流源（电流分流提增益）</span>
+          </div>
+          <p><strong>半边电路分析</strong>：$M_5$ 栅极接恒压 $V_{b1}$（交流地），仅向输出节点并联输出电阻 $r_{o5}$；$M_3$ 为二极管连接，提供 $\frac{1}{g_{m3}} \| r_{o3}$；$M_1$ 提供 $r_{o1}$：</p>
+          <div class="formula-block">
+            $$A_v = -g_{m1}\left(\frac{1}{g_{m3}} \parallel r_{o1} \parallel r_{o3} \parallel r_{o5}\right) \approx -\frac{g_{m1}}{g_{m3}}$$
+          </div>
+          <p style="font-size: 14px; color: var(--ink-muted);">
+            <strong>设计亮点</strong>：虽然形式上与普通二极管负载相同，但 $M_5$ 分走了 $M_1$ 的大部分直流偏置电流（教材 4.4 节图 4.33 例子分走 $80\%$），使得流过 $M_3$ 的电流大幅减小，从而降低 $g_{m3}$，在不牺牲电压余度的前提下把增益提升数倍！
+          </p>
+        </div>
+
+        <!-- 4.39(b) -->
+        <div class="sub-card">
+          <div class="sub-card-head">
+            <span class="sub-badge">图 4.39(b)</span>
+            <span class="sub-card-title">PMOS 输入折叠式共源共栅（Folded Cascode）— 精确推导与参考答案核对</span>
+          </div>
+          <div class="two-col">
+            <div>
+              <p><strong>半边电路分析（用 $A_v = -G_m R_{\text{out}}$ 一步不漏）</strong>：</p>
+              <p>取与 $M_1$ 相连的半边通道（PMOS 输入管 $M_1$、NMOS 偏置电流沉 $M_3$、NMOS 共栅管 $M_6$、负载电阻 $R_D$；注意 $M_1$ 漏极经交叉走线接到右侧共栅管 $M_6$ 的源极，记该折叠节点为 $S$）。</p>
+              <ol>
+                <li><strong>求节点 $S$ 处并联等效源电阻</strong>：$R_S = r_{o1} \parallel r_{o3}$。</li>
+                <li><strong>求从 $M_6$ 漏极向下看的共源共栅输出电阻 $R_{\text{cas}}$</strong>：
+                  $$R_{\text{cas}} = \big[1 + (g_{m6} + g_{mb6}) r_{o6}\big](r_{o1} \parallel r_{o3}) + r_{o6}$$
+                </li>
+                <li><strong>求半边总输出电阻 $R_{\text{out}}$</strong>：
+                  $$R_{\text{out}} = R_D \parallel R_{\text{cas}}$$
+                </li>
+                <li><strong>求半边有效跨导 $G_m$（将输出端交流短路到地）</strong>：输入电流 $g_{m1} \frac{v_{\text{id}}}{2}$ 流入节点 $S$，在 $R_S = r_{o1} \| r_{o3}$ 与向 $M_6$ 源极看进去的输入电阻 $R_{\text{in6}} = \frac{r_{o6}}{1 + (g_{m6}+g_{mb6})r_{o6}}$ 之间分流：
+                  $$G_m = g_{m1} \cdot \frac{R_S}{R_S + R_{\text{in6}}} = g_{m1} \cdot \frac{\big[1 + (g_{m6}+g_{mb6})r_{o6}\big](r_{o1} \parallel r_{o3})}{R_{\text{cas}}}$$
+                </li>
+              </ol>
+              <p><strong>精确差动增益</strong>（$G_m \cdot R_{\text{out}}$ 中分子分母的 $R_{\text{cas}}$ 完美约去！）：</p>
+              <div class="formula-block">
+                $$|A_v| = G_m R_{\text{out}} = \frac{g_{m1} R_D \big[1 + (g_{m6} + g_{mb6}) r_{o6}\big](r_{o1} \parallel r_{o3})}{R_D + r_{o6} + \big[1 + (g_{m6} + g_{mb6}) r_{o6}\big](r_{o1} \parallel r_{o3})}$$
+              </div>
+              <p><strong>工程近似式</strong>（当 $(g_{m6}+g_{mb6})r_{o6} \gg 1$ 且忽略体效应 $g_{mb6}=0$ 时，$G_m \approx g_{m1}$）：</p>
+              <div class="formula-block">
+                $$|A_v| \approx g_{m1} \Big(R_D \parallel \big[g_{m6} r_{o6}(r_{o1} \parallel r_{o3})\big]\Big)$$
+              </div>
+            </div>
+            <div class="svg-box" style="margin: 0;">
+              <svg viewBox="0 0 300 290" width="285" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
+                <!-- AC GND top -->
+                <line x1="40" y1="22" x2="260" y2="22" stroke="#0f172a" stroke-width="2" />
+                <text x="150" y="14" text-anchor="middle" font-size="11" fill="#64748b">AC 地（V<tspan dy="2" font-size="8">DD</tspan><tspan dy="-2"> &amp; 尾节点虚地）</tspan></text>
+
+                <!-- Left: PMOS M1 -->
+                <line x1="85" y1="22" x2="85" y2="62" stroke="#0f172a" stroke-width="1.7" />
+                <line x1="85" y1="62" x2="72" y2="62" stroke="#0f172a" stroke-width="1.7" />
+                <line x1="72" y1="62" x2="72" y2="92" stroke="#0f172a" stroke-width="1.7" />
+                <line x1="72" y1="92" x2="85" y2="92" stroke="#0f172a" stroke-width="1.7" />
+                <polygon points="80,58 80,66 72,62" fill="#0f172a" />
+                <line x1="66" y1="62" x2="66" y2="92" stroke="#0f172a" stroke-width="2.2" />
+                <line x1="36" y1="77" x2="66" y2="77" stroke="#1d4ed8" stroke-width="1.7" />
+                <circle cx="33" cy="77" r="3" fill="#fff" stroke="#1d4ed8" stroke-width="1.8" />
+                <text x="32" y="102" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">+v<tspan dy="2" font-size="8.5">id</tspan><tspan dy="-2">/2</tspan></text>
+                <text x="94" y="81" font-size="12.5" font-weight="700">M<tspan dy="3" font-size="9">1</tspan></text>
+
+                <!-- Node S -->
+                <line x1="85" y1="92" x2="85" y2="178" stroke="#0f172a" stroke-width="1.7" />
+                <circle cx="85" cy="178" r="3.2" fill="#be123c" />
+                <line x1="85" y1="178" x2="205" y2="178" stroke="#be123c" stroke-width="1.8" />
+                <text x="145" y="170" text-anchor="middle" font-size="11.5" font-weight="700" fill="#be123c">折叠节点 S</text>
+
+                <!-- Bottom left: M3 (NMOS sink, gate AC GND -> ro3) -->
+                <line x1="85" y1="178" x2="85" y2="198" stroke="#0f172a" stroke-width="1.7" />
+                <line x1="85" y1="198" x2="72" y2="198" stroke="#0f172a" stroke-width="1.7" />
+                <line x1="72" y1="198" x2="72" y2="228" stroke="#0f172a" stroke-width="1.7" />
+                <line x1="72" y1="228" x2="85" y2="228" stroke="#0f172a" stroke-width="1.7" />
+                <polygon points="77,224 77,232 85,228" fill="#0f172a" />
+                <line x1="66" y1="198" x2="66" y2="228" stroke="#0f172a" stroke-width="2.2" />
+                <line x1="48" y1="213" x2="66" y2="213" stroke="#0f172a" stroke-width="1.5" />
+                <text x="44" y="217" text-anchor="end" font-size="10.5" fill="#64748b">V<tspan dy="2" font-size="8">b1</tspan></text>
+                <text x="94" y="218" font-size="12.5" font-weight="700">M<tspan dy="3" font-size="9">3</tspan></text>
+                <line x1="85" y1="228" x2="85" y2="255" stroke="#0f172a" stroke-width="1.7" />
+                <line x1="73" y1="255" x2="97" y2="255" stroke="#0f172a" stroke-width="2" />
+                <line x1="78" y1="260" x2="92" y2="260" stroke="#0f172a" stroke-width="1.7" />
+                <line x1="82" y1="265" x2="88" y2="265" stroke="#0f172a" stroke-width="1.5" />
+
+                <!-- Right: RD from AC GND to vout2 -->
+                <line x1="205" y1="22" x2="205" y2="38" stroke="#0f172a" stroke-width="1.7" />
+                <polyline points="205,38 199,43 211,49 199,55 211,61 199,67 211,73 205,78" fill="none" stroke="#0f172a" stroke-width="1.7" />
+                <text x="219" y="62" font-size="12.5" font-weight="700">R<tspan dy="3" font-size="9">D</tspan></text>
+                <line x1="205" y1="78" x2="205" y2="122" stroke="#0f172a" stroke-width="1.7" />
+                <!-- Output dot -->
+                <circle cx="205" cy="100" r="3" fill="#0f172a" />
+                <line x1="205" y1="100" x2="240" y2="100" stroke="#0f766e" stroke-width="1.7" />
+                <circle cx="243" cy="100" r="3.2" fill="#fff" stroke="#0f766e" stroke-width="2" />
+                <text x="249" y="104" font-size="12" font-weight="700" fill="#0f766e">v<tspan dy="3" font-size="8.5">out2</tspan></text>
+
+                <!-- Right: NMOS M6 cascode -->
+                <line x1="205" y1="122" x2="218" y2="122" stroke="#0f172a" stroke-width="1.7" />
+                <line x1="218" y1="122" x2="218" y2="152" stroke="#0f172a" stroke-width="1.7" />
+                <line x1="218" y1="152" x2="205" y2="152" stroke="#0f172a" stroke-width="1.7" />
+                <polygon points="213,148 213,156 205,152" fill="#0f172a" />
+                <line x1="224" y1="122" x2="224" y2="152" stroke="#0f172a" stroke-width="2.2" />
+                <line x1="224" y1="137" x2="245" y2="137" stroke="#0f172a" stroke-width="1.5" />
+                <text x="249" y="141" font-size="10.5" fill="#64748b">V<tspan dy="2" font-size="8">b3</tspan></text>
+                <text x="196" y="141" text-anchor="end" font-size="12.5" font-weight="700">M<tspan dy="3" font-size="9">6</tspan></text>
+                <line x1="205" y1="152" x2="205" y2="178" stroke="#0f172a" stroke-width="1.7" />
+              </svg>
+              <div class="fig-caption">图 4.39(b) 折叠式共源共栅半边电路</div>
+            </div>
+          </div>
+
+          <div class="pitfall" style="margin-bottom: 0;">
+            <strong class="box-title">核对参考答案细节：交叉连线符号与精确项</strong>
+            1. <strong>正负号</strong>：注意教材图 4.39(b) 的走线——左侧输入 $M_1$（PMOS）连到<strong>右侧</strong>输出管 $M_6$（$v_{\text{out2}}$），右侧输入 $M_2$ 连到<strong>左侧</strong>输出管 $M_5$（$v_{\text{out1}}$）。当 $v_{\text{in1}} \uparrow$ 时，PMOS 电流 $I_{D1} \downarrow \Rightarrow I_{D6} = I_{D3} - I_{D1} \uparrow \Rightarrow v_{\text{out2}} \downarrow$，而 $v_{\text{out1}} \uparrow$。所以若按“左减右”定义 $v_{\text{out}} = v_{\text{out1}} - v_{\text{out2}}$，则 $A_v = \frac{v_{\text{out1}} - v_{\text{out2}}}{v_{\text{in1}} - v_{\text{in2}}} > 0$（正号）；若按 $v_{\text{out2}} - v_{\text{out1}}$ 定义则为负号（参考答案未画输出正负极性，直接写了负号）。<br />
+            2. <strong>精确度</strong>：参考答案直接跳步写成了 $g_{m1}(R_D \| [g_{m6} r_{o6}(r_{o1}\|r_{o3})])$，那是令 $G_m \approx g_{m1}$、$g_{mb6}=0$、$g_{m6} r_{o6} \gg 1$ 后的近似式；上面的精确公式是严格 KCL 推导出的无损结果。
+          </div>
+        </div>
+
+        <!-- 4.39(c) -->
+        <div class="sub-card">
+          <div class="sub-card-head">
+            <span class="sub-badge">图 4.39(c)</span>
+            <span class="sub-card-title">交叉耦合 PMOS 负载（负阻提增益与稳定性边界）</span>
+          </div>
+          <div class="two-col">
+            <div>
+              <p><strong>第一步：单独求交叉耦合对 $(M_3, M_4)$ 的差动小信号阻抗</strong></p>
+              <p>先暂忽略 $r_{o3}, r_{o4}$（稍后再并联回来），在两漏极间施加差动测试电压 $v_x = v_1 - v_2$（对称激励 $v_1 = +v_x/2,\ v_2 = -v_x/2$），观察流入左端（流出右端）的测试电流 $i_x$：</p>
+              <ul>
+                <li>$M_3$ 的栅极接 $v_2$，源极接交流地，故流入 $M_3$ 漏极的小信号电流为 $i_{d3} = g_{m3} v_2$（因 $v_2$ 下降时 PMOS 电流增大，流向下方的电流增加，等价于从 $v_1$ 往外抽负电流 $\Rightarrow i_x = g_{m3} v_2$）；</li>
+                <li>同理，在右端有 $-i_x = g_{m4} v_1 \implies i_x = -g_{m4} v_1$。</li>
+              </ul>
+              <p>取对称 $g_{m3} = g_{m4}$，两式相加：</p>
+              <div class="formula-block">
+                $$2 i_x = g_{m3}(v_2 - v_1) = -g_{m3} v_x \implies R_{\text{diff}} = \frac{v_x}{i_x} = -\frac{2}{g_{m3}}$$
+              </div>
+              <p><strong>第二步：劈成半边电路求增益</strong></p>
+              <p>跨接负阻 $-\frac{2}{g_{m3}}$ 劈成左右两半，每半边等效为一个<strong>接地的负电阻 $-\frac{1}{g_{m3}}$</strong>！再加上 $r_{o1}$ 与 $r_{o3}$ 并联：</p>
+              <div class="formula-block">
+                $$A_v = -g_{m1}\left(r_{o1} \parallel r_{o3} \parallel \left(-\frac{1}{g_{m3}}\right)\right) = -\frac{g_{m1}}{\dfrac{1}{r_{o1}} + \dfrac{1}{r_{o3}} - g_{m3}}$$
+              </div>
+            </div>
+            <div class="svg-box" style="margin: 0;">
+              <svg viewBox="0 0 290 250" width="275" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
+                <!-- Top AC GND -->
+                <line x1="45" y1="20" x2="245" y2="20" stroke="#0f172a" stroke-width="2" />
+                <text x="145" y="13" text-anchor="middle" font-size="11" fill="#64748b">V<tspan dy="2" font-size="8">DD</tspan><tspan dy="-2"> (AC 地)</tspan></text>
+
+                <!-- M3 (left PMOS) -->
+                <line x1="85" y1="20" x2="85" y2="42" stroke="#0f172a" stroke-width="1.7" />
+                <line x1="85" y1="42" x2="98" y2="42" stroke="#0f172a" stroke-width="1.7" />
+                <line x1="98" y1="42" x2="98" y2="72" stroke="#0f172a" stroke-width="1.7" />
+                <line x1="98" y1="72" x2="85" y2="72" stroke="#0f172a" stroke-width="1.7" />
+                <polygon points="90,38 90,46 98,42" fill="#0f172a" />
+                <line x1="104" y1="42" x2="104" y2="72" stroke="#0f172a" stroke-width="2.2" />
+                <text x="72" y="61" text-anchor="end" font-size="12.5" font-weight="700">M<tspan dy="3" font-size="9">3</tspan></text>
+
+                <!-- M4 (right PMOS) -->
+                <line x1="205" y1="20" x2="205" y2="42" stroke="#0f172a" stroke-width="1.7" />
+                <line x1="205" y1="42" x2="192" y2="42" stroke="#0f172a" stroke-width="1.7" />
+                <line x1="192" y1="42" x2="192" y2="72" stroke="#0f172a" stroke-width="1.7" />
+                <line x1="192" y1="72" x2="205" y2="72" stroke="#0f172a" stroke-width="1.7" />
+                <polygon points="200,38 200,46 192,42" fill="#0f172a" />
+                <line x1="186" y1="42" x2="186" y2="72" stroke="#0f172a" stroke-width="2.2" />
+                <text x="218" y="61" font-size="12.5" font-weight="700">M<tspan dy="3" font-size="9">4</tspan></text>
+
+                <!-- Cross coupling wires -->
+                <line x1="85" y1="72" x2="85" y2="128" stroke="#0f172a" stroke-width="1.7" />
+                <line x1="205" y1="72" x2="205" y2="128" stroke="#0f172a" stroke-width="1.7" />
+                <polyline points="104,57 122,57 172,102 205,102" fill="none" stroke="#be123c" stroke-width="1.7" />
+                <polyline points="186,57 168,57 118,102 85,102" fill="none" stroke="#1d4ed8" stroke-width="1.7" />
+                <circle cx="85" cy="102" r="3" fill="#1d4ed8" />
+                <circle cx="205" cy="102" r="3" fill="#be123c" />
+                <text x="75" y="106" text-anchor="end" font-size="12" font-weight="700" fill="#1d4ed8">v<tspan dy="2" font-size="9">1</tspan></text>
+                <text x="215" y="106" font-size="12" font-weight="700" fill="#be123c">v<tspan dy="2" font-size="9">2</tspan></text>
+
+                <!-- Test source Vx between v1 and v2 -->
+                <line x1="85" y1="128" x2="127" y2="128" stroke="#0f172a" stroke-width="1.6" />
+                <circle cx="145" cy="128" r="18" fill="#fffbeb" stroke="#d97706" stroke-width="1.8" />
+                <text x="135" y="132" font-size="12" font-weight="700" fill="#b45309">+</text>
+                <text x="151" y="132" font-size="13" font-weight="700" fill="#b45309">−</text>
+                <line x1="163" y1="128" x2="205" y2="128" stroke="#0f172a" stroke-width="1.6" />
+                <text x="145" y="160" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b45309">v<tspan dy="2" font-size="9">x</tspan><tspan dy="-2"> = v</tspan><tspan dy="2" font-size="9">1</tspan><tspan dy="-2"> − v</tspan><tspan dy="2" font-size="9">2</tspan></text>
+                <!-- ix arrow -->
+                <line x1="100" y1="120" x2="116" y2="120" stroke="#0f766e" stroke-width="1.6" />
+                <polygon points="102,116 102,124 95,120" fill="#0f766e" />
+                <text x="108" y="114" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">i<tspan dy="2" font-size="8.5">x</tspan></text>
+
+                <!-- Equivalence box -->
+                <rect x="25" y="178" width="240" height="58" rx="8" fill="#f8fafc" stroke="#cbd5e1" />
+                <text x="145" y="199" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">差动等效负阻：R<tspan dy="2" font-size="8.5">diff</tspan><tspan dy="-2"> = −2 / g</tspan><tspan dy="2" font-size="8.5">m3</tspan></text>
+                <text x="145" y="222" text-anchor="middle" font-size="12" fill="#be123c">半边等效对地负阻：R<tspan dy="2" font-size="8.5">half</tspan><tspan dy="-2"> = −1 / g</tspan><tspan dy="2" font-size="8.5">m3</tspan></text>
+              </svg>
+              <div class="fig-caption">交叉耦合对负阻抗推导模型</div>
+            </div>
+          </div>
+
+          <div class="warn-box" style="margin-bottom: 0;">
+            <strong class="box-title">稳定工作条件（必写！）</strong>
+            该结构利用正反馈产生的负电导 $-g_{m3}$ 抵消输出正电导 $r_{o1}^{-1} + r_{o3}^{-1}$，从而大幅提高增益。小信号放大模型仅在净输出电导为正时有效，即必须满足：
+            $$g_{m3} < \frac{1}{r_{o1}} + \frac{1}{r_{o3}}$$
+            一旦 $g_{m3} \ge \frac{1}{r_{o1}} + \frac{1}{r_{o3}}$，正反馈环路增益 $\ge 1$，电路失去线性放大区的稳定性而发生<strong>再生锁存（Latch-up，成为双稳态触发器）</strong>，小信号增益公式失效！
+          </div>
+        </div>
+      </div>
+
+      <!-- Master Summary Table for 4.18 -->
+      <h3 id="summary-table">习题 4.18 全部 8 个电路增益总览表</h3>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 11%;">电路图</th>
+            <th style="width: 22%;">负载拓扑特征</th>
+            <th style="width: 39%;">精确小信号差动增益 $A_v$（$\lambda \neq 0$）</th>
+            <th style="width: 28%;">常用近似 / 备注</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>图 4.38(a)</strong></td>
+            <td>二极管负载 + 跨接 $R_1$</td>
+            <td>$-g_{m1}\left(\dfrac{1}{g_{m3}} \parallel \dfrac{R_1}{2} \parallel r_{o1} \parallel r_{o3}\right)$</td>
+            <td>$\approx -\dfrac{g_{m1} R_1}{2 + g_{m3} R_1}$</td>
+          </tr>
+          <tr>
+            <td><strong>图 4.38(b)</strong></td>
+            <td>源极退化共源共栅负载</td>
+            <td>$-g_{m1}\Big\{r_{o1} \parallel \big([1 + (g_{m3}+g_{mb3})r_{o3}]R_1 + r_{o3}\big)\Big\}$</td>
+            <td>$\approx -g_{m1}(r_{o1} \parallel g_{m3} r_{o3} R_1)$（忽略体效应）</td>
+          </tr>
+          <tr>
+            <td><strong>图 4.38(c)</strong></td>
+            <td>电流源负载 + 跨接 $R_1$</td>
+            <td>$-g_{m1}\left(r_{o1} \parallel r_{o3} \parallel \dfrac{R_1}{2}\right)$</td>
+            <td>$R_1/2$ 主导增益与摆幅</td>
+          </tr>
+          <tr>
+            <td><strong>图 4.38(d)</strong></td>
+            <td>$R_1, R_2$ 自偏置 CMFB</td>
+            <td>$-g_{m1}\big(r_{o1} \parallel r_{o3} \parallel R_1\big)$</td>
+            <td>中点为差动虚地，共模自稳定</td>
+          </tr>
+          <tr>
+            <td><strong>图 4.38(e)</strong></td>
+            <td>漏-栅串接 $R_1$ 反馈负载</td>
+            <td>$-\dfrac{g_{m1} r_{o1} r_{o3} (1 - g_{m3} R_1)}{R_1 + r_{o1} + r_{o3} + g_{m3} r_{o1} r_{o3}}$</td>
+            <td>$\approx -\dfrac{g_{m1}}{g_{m3}}(1 - g_{m3} R_1)$；$g_{m3}R_1=1$ 过零反号</td>
+          </tr>
+          <tr>
+            <td><strong>图 4.39(a)</strong></td>
+            <td>二极管 + 并联电流源分流</td>
+            <td>$-g_{m1}\left(\dfrac{1}{g_{m3}} \parallel r_{o1} \parallel r_{o3} \parallel r_{o5}\right)$</td>
+            <td>$\approx -\dfrac{g_{m1}}{g_{m3}}$（分流减小 $g_{m3}$ 提增益）</td>
+          </tr>
+          <tr>
+            <td><strong>图 4.39(b)</strong></td>
+            <td>折叠式共源共栅</td>
+            <td>$\pm \dfrac{g_{m1} R_D \big[1+(g_{m6}+g_{mb6})r_{o6}\big](r_{o1}\parallel r_{o3})}{R_D + r_{o6} + \big[1+(g_{m6}+g_{mb6})r_{o6}\big](r_{o1}\parallel r_{o3})}$</td>
+            <td>$\approx \pm g_{m1}\big(R_D \parallel [g_{m6} r_{o6}(r_{o1}\parallel r_{o3})]\big)$<br /><span style="font-size:12px;color:#64748b;">按 $v_{\text{out1}}-v_{\text{out2}}$ 定义为正号</span></td>
+          </tr>
+          <tr>
+            <td><strong>图 4.39(c)</strong></td>
+            <td>交叉耦合负阻负载</td>
+            <td>$-\dfrac{g_{m1}}{r_{o1}^{-1} + r_{o3}^{-1} - g_{m3}}$</td>
+            <td>需满足稳定条件 $g_{m3} < r_{o1}^{-1} + r_{o3}^{-1}$</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      模拟 CMOS 集成电路设计 · 第四章作业解答（数值与符号公式均已通过 Python / SymPy 复核验证）
+    </footer>
+
+  </main>
+</body>
+</html>
