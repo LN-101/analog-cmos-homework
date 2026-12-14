@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>模拟 CMOS 集成电路设计 — 第九章作业详细解答</title>
+  <link rel="stylesheet" href="assets/katex/katex.min.css" />
+  <script defer src="assets/katex/katex.min.js"></script>
+  <script defer src="assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-light: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #4f46e5;
+      --accent-dark: #3730a3;
+      --accent-soft: #eef2ff;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --rose: #be123c;
+      --rose-soft: #fff1f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+      font-size: 15.5px;
+      overflow-x: clip;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 700;
+      color: var(--accent-dark);
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .print-btn {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 13px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .print-btn:hover { opacity: 0.85; }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #312e81 55%, #4f46e5 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 32px 36px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(79, 70, 229, 0.22);
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      letter-spacing: 0.5px;
+    }
+
+    .hero p {
+      margin: 0 0 18px;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 15px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hero-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      padding: 4px 13px;
+      font-size: 13px;
+      color: #f8fafc;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 72px;
+    }
+
+    .problem-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .problem-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0;
+      font-size: 21px;
+      color: var(--accent-dark);
+    }
+
+    .prob-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 8px;
+      min-width: 64px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .prob-tag {
+      font-size: 12.5px;
+      color: var(--ink-light);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    h3 {
+      margin: 22px 0 10px;
+      font-size: 16.5px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h3::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 16px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    p { margin: 8px 0 12px; }
+    ul, ol { margin: 6px 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+
+    .statement {
+      background: var(--surface-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 14px 18px;
+      margin: 0 0 18px;
+      color: #1e293b;
+    }
+
+    .statement-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .intuition {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0 18px;
+    }
+
+    .intuition strong.box-title {
+      color: var(--primary-dark);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .pitfall {
+      background: var(--amber-soft);
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 0 10px 10px 0;
+      padding: 13px 17px;
+      margin: 14px 0 18px;
+      font-size: 14.5px;
+    }
+
+    .pitfall strong.box-title {
+      color: var(--amber);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .warn-box {
+      background: var(--rose-soft);
+      border: 1px solid #fecdd3;
+      border-left: 4px solid var(--rose);
+      border-radius: 0 10px 10px 0;
+      padding: 13px 17px;
+      margin: 14px 0 18px;
+      font-size: 14.5px;
+    }
+
+    .warn-box strong.box-title {
+      color: var(--rose);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .answer-box {
+      background: var(--teal-soft);
+      border: 1px solid #99f6e4;
+      border-left: 4px solid var(--teal);
+      border-radius: 0 10px 10px 0;
+      padding: 14px 18px;
+      margin: 16px 0;
+    }
+
+    .answer-box strong.box-title {
+      color: var(--teal);
+      display: block;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    .fig-wrap {
+      margin: 16px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .fig-wrap img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .fig-wrap img.sm { max-height: 260px; }
+    .fig-wrap img.md { max-height: 320px; }
+
+    .fig-caption {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--ink-light);
+    }
+
+    .svg-box {
+      margin: 16px 0;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 14px 12px;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .svg-box svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .formula-block {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin: 10px 0;
+      overflow-x: auto;
+    }
+
+    .katex-display {
+      margin: 0.65em 0 !important;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .param-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .param-chip {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 13.8px;
+    }
+
+    .param-chip .k {
+      font-size: 12px;
+      color: var(--ink-light);
+      display: block;
+    }
+
+    .param-chip .v {
+      font-weight: 700;
+      color: var(--accent-dark);
+      font-size: 14.5px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 14px 0 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 540px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 11px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) td { background: #fafcff; }
+
+    details {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      background: var(--surface-soft);
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--accent);
+      font-size: 14px;
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--ink-light);
+      font-size: 13px;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 820px) {
+      .card { padding: 20px 16px; }
+      .hero { padding: 22px 18px; }
+      .hero h1 { font-size: 22px; }
+      .problem-title { font-size: 18px; }
+      .two-col { grid-template-columns: 1fr; }
+      .container { padding: 18px 12px 48px; }
+      .topbar-inner { padding: 8px 12px; gap: 8px; }
+      .nav-links {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 2px;
+      }
+      .nav-links a, .print-btn { flex: 0 0 auto; font-size: 13px; padding: 5px 10px; }
+      .formula-block { padding: 8px 10px; }
+      body { font-size: 15px; }
+    }
+
+    @media print {
+      body { background: #fff; font-size: 13.5px; }
+      .topbar, .print-btn { display: none !important; }
+      .container { max-width: 100%; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; }
+      .pitfall, .warn-box, .answer-box, .intuition, .svg-box, .fig-wrap, tr { break-inside: avoid; }
+      h2, h3 { break-after: avoid; }
+      .hero { background: #3730a3 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">CH 9</span>
+        <span>模拟 CMOS 集成电路设计 · 第九章作业详析</span>
+      </div>
+      <div class="nav-links">
+        <a href="index.html">← 首页</a>
+        <a href="第四章作业解答.html">第四章</a>
+        <a href="第五章作业解答.html">第五章</a>
+        <a href="#params">表 2.1</a>
+        <a href="#p9-2">9.2</a>
+        <a href="#p9-3">9.3</a>
+        <button class="print-btn" onclick="window.print()">打印 / PDF</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- Hero -->
+    <header class="hero">
+      <h1>第九章 运算放大器 — 作业详细解答</h1>
+      <p>深入剖析 <strong>套筒式共源共栅运放（9.2）</strong> 与 <strong>折叠式共源共栅运放设计（9.3）</strong> 的电压余度、摆幅制约、精确小信号增益与八管全节点热噪声机理，并对比纠偏老版习题解答中的典型失误。</p>
+      <div class="hero-meta">
+        <span class="hero-pill">教材：Razavi《模拟 CMOS 集成电路设计》第一版</span>
+        <span class="hero-pill">涵盖题号：9.2 · 9.3</span>
+        <span class="hero-pill">默认条件：表 2.1 参数，$V_{DD}=3\text{ V}$，有效沟道长度 $L=0.5\ \mu\text{m}$</span>
+      </div>
+    </header>
+
+    <!-- Table 2.1 Quick Reference -->
+    <section class="card" id="params">
+      <div class="problem-header">
+        <h2 class="problem-title"><span class="prob-num">公共前提</span> 表 2.1 器件参数与本章常用量速查</h2>
+        <span class="prob-tag">教材第 32 页 &amp; 第 279 页</span>
+      </div>
+      <p>第九章习题统一说明：<em>“除非另作说明，在下列的习题中使用的器件数据均如表 2.1 所示，必要时设 $V_{DD} = 3\text{ V}$。而且所有的晶体管均工作在饱和区。”</em> 与第四、五章及教材例 9.5、例 9.6 保持一致，主解答以<strong>有效尺寸</strong>（$L_{\text{eff}} = 0.5\ \mu\text{m}$，不另扣 $2L_D$）计算，并在避雷提示中给出老版答案扣 $2L_D$ 后的对照结果。</p>
+
+      <div class="param-strip">
+        <div class="param-chip">
+          <span class="k">NMOS 跨导系数 $\mu_n C_{ox}$</span>
+          <span class="v">$134.23\ \mu\text{A/V}^2$</span>
+        </div>
+        <div class="param-chip">
+          <span class="k">PMOS 跨导系数 $\mu_p C_{ox}$</span>
+          <span class="v">$38.35\ \mu\text{A/V}^2$</span>
+        </div>
+        <div class="param-chip">
+          <span class="k">零偏阈值 $V_{TH,n0}$ / $V_{TH,p0}$</span>
+          <span class="v">$+0.7\text{ V}$ / $-0.8\text{ V}$</span>
+        </div>
+        <div class="param-chip">
+          <span class="k">沟道长度调制 $\lambda_n$ / $\lambda_p$（$L=0.5\ \mu\text{m}$）</span>
+          <span class="v">$0.1\text{ V}^{-1}$ / $0.2\text{ V}^{-1}$</span>
+        </div>
+        <div class="param-chip">
+          <span class="k">体效应 $\gamma_n, 2\Phi_{F,n}$ / $\gamma_p, 2\Phi_{F,p}$</span>
+          <span class="v">$0.45,\ 0.9\text{ V}$ / $0.4,\ 0.8\text{ V}$</span>
+        </div>
+        <div class="param-chip">
+          <span class="k">室温热噪声常数 $4kT$（$T=300\text{ K}$）</span>
+          <span class="v">$1.656 \times 10^{-20}\text{ V}\cdot\text{C}$</span>
+        </div>
+      </div>
+
+      <details>
+        <summary>点击展开查看教材原图：表 2.1 一级 SPICE 模型参数</summary>
+        <div class="fig-wrap" style="margin-top: 12px;">
+          <img src="images/表2.1_一级SPICE模型参数.png" alt="表 2.1 一级 SPICE 模型参数" class="md" />
+        </div>
+      </details>
+    </section>
+
+    <!-- ==================== PROBLEM 9.2 ==================== -->
+    <section class="card" id="p9-2">
+      <div class="problem-header">
+        <h2 class="problem-title"><span class="prob-num">习题 9.2</span> 输入输出短路的套筒式共源共栅运放：尺寸、摆幅、增益与热噪声</h2>
+        <span class="prob-tag">套筒式运放综合分析 · 教材第 280 页</span>
+      </div>
+
+      <div class="statement">
+        <span class="statement-label">原题题干</span>
+        在图 9.9 的电路中，设 $(W/L)_{1\sim 4} = 100/0.5$，$I_{SS} = 1\text{ mA}$，$V_b = 1.4\text{ V}$，$\gamma = 0$。<br />
+        (a) 如果 $M_5 \sim M_8$ 完全相同，且长度均为 $0.5\ \mu\text{m}$，计算它们的最小栅宽，以使 $M_3$ 工作在饱和区。<br />
+        (b) 计算最大输出电压摆幅。<br />
+        (c) 开环电压增益是多少？<br />
+        (d) 计算输入参考热噪声电压。
+      </div>
+
+      <div class="fig-wrap">
+        <img src="images/ch9_9.2_图9.9.png" alt="图 9.9 输入与输出短路的共源共栅运放" class="md" />
+        <div class="fig-caption">教材原图 9.9：输入与输出短路的套筒式共源共栅运放（第 245 页）</div>
+      </div>
+
+      <div class="intuition">
+        <strong class="box-title">解题直觉：先看清图 9.9 的拓扑与各支路静态电流</strong>
+        <ul>
+          <li>平衡态下，尾电流 $I_{SS} = 1\text{ mA}$ 平分到左右两臂，故所有八个管子（$M_1 \sim M_8$）的静态漏电流均为 <strong>$I_D = 0.5\text{ mA}$</strong>。</li>
+          <li>左臂顶部 $M_7$、$M_5$ 是<strong>双二极管连接</strong>的 PMOS 级联电流镜，把左臂的差动信号电流镜像到右臂 $M_8$、$M_6$，使单端输出也拥有完整的差动跨导 $G_m \approx g_{m1,2}$；但代价是 $M_3$ 漏极电压被两个 $|V_{GS}|$ 向下“压低”了，限制了 $M_3$ 的饱和余度。</li>
+          <li>题目给定体效应系数 <strong>$\gamma_{\text{body}} = 0$</strong>，这意味着所有 NMOS 阈值均为 $V_{TH,n} = 0.7\text{ V}$，所有 PMOS 阈值均为 $|V_{TH,p}| = 0.8\text{ V}$；注意不要与 (d) 问中的长沟道热噪声系数 $\gamma_{\text{th}} = 2/3$ 混淆！</li>
+        </ul>
+      </div>
+
+      <h3>(a) 计算 $M_5 \sim M_8$ 的最小栅宽，以使 $M_3$ 工作在饱和区</h3>
+      <p><strong>第一步：写出 $M_3$ 的饱和条件。</strong> $M_3$ 栅压为 $V_{G3} = V_b = 1.4\text{ V}$，因此其漏极（即 $M_5$ 漏极，记作 $V_{D3}$）必须满足：</p>
+      <div class="formula-block">
+        $$V_{D3} \ge V_b - V_{TH3} = 1.4\text{ V} - 0.7\text{ V} = 0.7\text{ V}$$
+      </div>
+
+      <p><strong>第二步：由双二极管 PMOS 支路反推 $|V_{GS5,7}|$ 上限。</strong> 从 $V_{DD} = 3\text{ V}$ 经由完全相同的二极管连接管 $M_7$、$M_5$ 向下到达 $D_3$（因 $\gamma_{\text{body}} = 0$ 且流过相同电流 $I_D = 0.5\text{ mA}$，甚至在考虑 $\lambda_p$ 时也满足 $V_{SD5} = |V_{GS5}| = V_{SD7} = |V_{GS7}|$），因此两管分压完全对称：</p>
+      <div class="formula-block">
+        $$V_{D3} = V_{DD} - |V_{GS7}| - |V_{GS5}| = V_{DD} - 2|V_{GS5}| \ge 0.7\text{ V}$$
+        $$\implies |V_{GS5}| = |V_{GS7}| \le \frac{3.0 - 0.7}{2} = 1.15\text{ V}$$
+        $$\implies |V_{ov5\sim 8}| = |V_{GS5}| - |V_{TH,p}| \le 1.15 - 0.8 = \mathbf{0.35\text{ V}}$$
+      </div>
+
+      <p><strong>第三步：求最小栅宽 $W_{5\sim 8,\min}$。</strong> 在电流 $I_D$ 固定时，过驱动电压 $|V_{ov}| \propto 1/\sqrt{W/L}$：栅宽越小，$|V_{ov}|$ 越大，$V_{D3}$ 被拉得越低，越容易把 $M_3$ 挤入线性区。故 $M_5 \sim M_8$ 的<strong>最小栅宽</strong>对应临界点 $|V_{ov5\sim 8}| = 0.35\text{ V}$：</p>
+      <div class="formula-block">
+        $$\left(\frac{W}{L}\right)_{5\sim 8,\min} = \frac{2 I_D}{\mu_p C_{ox} |V_{ov5\sim 8}|^2} = \frac{2 \times 0.5\text{ mA}}{38.35\ \mu\text{A/V}^2 \times (0.35\text{ V})^2} \approx 212.86$$
+        $$W_{5\sim 8,\min} = 212.86 \times 0.5\ \mu\text{m} \approx \mathbf{106.4\ \mu\text{m}}$$
+      </div>
+
+      <div class="pitfall">
+        <strong class="box-title">模型精度说明与老版答案对照（关于 $1+\lambda_p V_{SD}$ 与 $2L_D$）</strong>
+        1. <strong>若在直流平方律中保留 $(1 + \lambda_p V_{SD5})$</strong>：因为 $V_{SD5} = |V_{GS5}| = 1.15\text{ V}$ 精确已知，$1 + \lambda_p V_{SD5} = 1 + 0.2 \times 1.15 = 1.23$，此时精确的一级模型尺寸为 $(W/L)_{5\sim 8,\min} = 212.86 / 1.23 \approx 173.1$，对应 <strong>$W_{5\sim 8,\min} \approx 86.5\ \mu\text{m}$</strong>。<br />
+        2. <strong>老版手写解答结果（$56\ \mu\text{m}$）的来源</strong>：老版答案既保留了 $1.23$，又额外把 $L = 0.5\ \mu\text{m}$ 扣除了 $2L_{D,p} = 0.18\ \mu\text{m}$（取 $L_{\text{eff}} = 0.32\ \mu\text{m}$），算出 $173 \times 0.32 \approx 55.4 \approx 56\ \mu\text{m}$；但在后面的 (c) 问算 $g_{m6}$ 时，它又<strong>前后矛盾地</strong>把 $(1+\lambda_p V_{SD})$ 给扔掉了（且公式笔误写成了 $\mu_n$）。本解答严格遵循教材例 9.5/9.6 与第四、五章口径（$L = L_{\text{eff}} = 0.5\ \mu\text{m}$，直流尺寸计算忽略 $\lambda$），确保 $g_m = 2I_D/|V_{ov}| = \sqrt{2\mu C_{ox}(W/L)I_D}$ 全程自洽。
+      </div>
+
+      <h3>(b) 计算最大输出电压摆幅</h3>
+      <p>在图 9.9 的单位增益接法（$G_2$ 与 $V_{\text{out}}$ 短接）中，必须同时核查<strong>所有右侧管子（$M_4$、$M_2$、$M_6$、$M_8$）</strong>的饱和条件：</p>
+      <ol>
+        <li>
+          <strong>输出下限（保证 $M_4$ 饱和）</strong>：
+          $$V_{\text{out}} \ge V_b - V_{TH4} = 1.4 - 0.7 = \mathbf{0.700\text{ V}}$$
+        </li>
+        <li>
+          <strong>输出上限 ①（保证 $M_2$ 饱和——核心瓶颈！）</strong>：
+          先计算 $M_1 \sim M_4$ 的过驱动电压（$(W/L)_{1\sim 4} = 100/0.5 = 200$，$I_D = 0.5\text{ mA}$）：
+          $$V_{ov1\sim 4} = \sqrt{\frac{2 I_D}{\mu_n C_{ox}(W/L)_{1\sim 4}}} = \sqrt{\frac{1\text{ mA}}{134.23\ \mu\text{A/V}^2 \times 200}} \approx \mathbf{0.193\text{ V}}$$
+          于是 $V_{GS4} = V_{TH4} + V_{ov4} = 0.7 + 0.193 = 0.893\text{ V}$，节点 $X$ 电位固定在：
+          $$V_X = V_b - V_{GS4} = 1.4 - 0.893 = 0.507\text{ V}$$
+          因为 $M_2$ 的栅极直接连到 $V_{\text{out}}$，漏极连到 $X$，要使 $M_2$ 饱和必须满足 $V_X \ge V_{\text{out}} - V_{TH2}$，即：
+          $$V_{\text{out}} \le V_X + V_{TH2} = V_b - V_{GS4} + V_{TH2} \xlongequal{\gamma=0} V_b - V_{ov4} = 1.4 - 0.193 = \mathbf{1.207\text{ V}}$$
+        </li>
+        <li>
+          <strong>输出上限 ②（核查 $M_6$、$M_8$ 饱和——是否更紧？）</strong>：
+          $M_6$ 的栅压 $V_{G6} = V_{D3} = 0.70\text{ V}$，故 $M_6$ 饱和要求：
+          $$V_{\text{out}} \le V_{G6} + |V_{TH6}| = 0.70 + 0.80 = 1.500\text{ V}$$
+          同时 $M_8$ 漏极电位 $V_{S6} = V_{G6} + |V_{GS6}| = 0.70 + 1.15 = 1.85\text{ V}$，$V_{SD8} = 1.15\text{ V} \gg |V_{ov8}| = 0.35\text{ V}$，$M_8$ 始终深饱和。由于 $1.207\text{ V} < 1.500\text{ V}$，真正卡死输出上限的是 <strong>$M_2$ 进入线性区</strong>！
+        </li>
+      </ol>
+
+      <div class="formula-block">
+        $$\text{允许输出范围：} 0.700\text{ V} \le V_{\text{out}} \le 1.207\text{ V}$$
+        $$V_{\text{out,swing,max}} = V_{\text{out,max}} - V_{\text{out,min}} = V_{TH4} - V_{ov4} = 0.700 - 0.193 = \mathbf{0.507\text{ V}}$$
+      </div>
+      <p style="font-size: 14px; color: var(--ink-muted);">（注：这与教材第 245 页结论完全吻合——套筒式运放输入输出短接时，摆幅恒小于一个阈值电压 $V_{TH2} = 0.7\text{ V}$，极端受限！若按老版答案扣 $2L_{D,n}$ 取 $L_{\text{eff}} = 0.34\ \mu\text{m}$，则 $V_{ov4} = 0.159\text{ V}$，摆幅变为 $0.541\text{ V}$。）</p>
+
+      <!-- SVG 1: Voltage map for 9.2 -->
+      <div class="svg-box">
+        <svg viewBox="0 0 680 320" width="650" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
+          <defs>
+            <marker id="arr92" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e" />
+            </marker>
+          </defs>
+          <!-- Title -->
+          <text x="340" y="20" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e293b">图 9.9 左右支路直流电位分配与输出摆幅制约（0 V → 3.0 V）</text>
+
+          <!-- Vertical voltage axis -->
+          <line x1="68" y1="285" x2="68" y2="42" stroke="#334155" stroke-width="1.6" />
+          <!-- Ticks: y = 285 - V * 78  (0V=285, 1V=207, 2V=129, 3V=51) -->
+          <line x1="62" y1="51" x2="72" y2="51" stroke="#334155" stroke-width="1.5" />
+          <text x="56" y="55" text-anchor="end" font-size="11.5" font-weight="600" fill="#334155">3.0 V</text>
+          <line x1="62" y1="129" x2="72" y2="129" stroke="#334155" stroke-width="1.5" />
+          <text x="56" y="133" text-anchor="end" font-size="11.5" fill="#475569">2.0 V</text>
+          <line x1="62" y1="207" x2="72" y2="207" stroke="#334155" stroke-width="1.5" />
+          <text x="56" y="211" text-anchor="end" font-size="11.5" fill="#475569">1.0 V</text>
+          <line x1="62" y1="285" x2="72" y2="285" stroke="#334155" stroke-width="1.5" />
+          <text x="56" y="289" text-anchor="end" font-size="11.5" font-weight="600" fill="#334155">0 V</text>
+
+          <!-- VDD and GND guide lines -->
+          <line x1="72" y1="51" x2="640" y2="51" stroke="#cbd5e1" stroke-dasharray="4,3" stroke-width="1.2" />
+          <line x1="72" y1="285" x2="640" y2="285" stroke="#cbd5e1" stroke-dasharray="4,3" stroke-width="1.2" />
+
+          <!-- Column 1: Left Branch (M7, M5, M3) -->
+          <text x="155" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#3730a3">左支路（确定 W<tspan dy="2" font-size="8.5">5~8</tspan><tspan dy="-2">）</tspan></text>
+          <!-- M7: 3.0 to 1.85 -> y=51 to 140.7 -->
+          <rect x="100" y="51" width="110" height="89.7" rx="4" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5" />
+          <text x="155" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3730a3">M<tspan dy="2" font-size="8.5">7</tspan><tspan dy="-2">（二极管）</tspan></text>
+          <text x="155" y="109" text-anchor="middle" font-size="10.5" fill="#4338ca">|V<tspan dy="2" font-size="8">GS7</tspan><tspan dy="-2">| = 1.15 V</tspan></text>
+          <!-- M5: 1.85 to 0.70 -> y=140.7 to 230.4 -->
+          <rect x="100" y="140.7" width="110" height="89.7" rx="4" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.5" />
+          <text x="155" y="182" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3730a3">M<tspan dy="2" font-size="8.5">5</tspan><tspan dy="-2">（二极管）</tspan></text>
+          <text x="155" y="199" text-anchor="middle" font-size="10.5" fill="#4338ca">|V<tspan dy="2" font-size="8">GS5</tspan><tspan dy="-2">| = 1.15 V</tspan></text>
+          <!-- Node markers on left branch -->
+          <circle cx="210" cy="140.7" r="3.2" fill="#4f46e5" />
+          <text x="217" y="144" font-size="10.5" fill="#3730a3">V<tspan dy="2" font-size="8">S5</tspan><tspan dy="-2">=1.85V</tspan></text>
+          <circle cx="210" cy="230.4" r="3.5" fill="#be123c" />
+          <text x="217" y="234" font-size="10.5" font-weight="700" fill="#be123c">V<tspan dy="2" font-size="8">D3</tspan><tspan dy="-2">=0.70V</tspan></text>
+          <text x="155" y="255" text-anchor="middle" font-size="10.5" fill="#64748b">M<tspan dy="2" font-size="8">3</tspan><tspan dy="-2"> 临界饱和下限</tspan></text>
+          <text x="155" y="270" text-anchor="middle" font-size="10" fill="#64748b">V<tspan dy="2" font-size="8">b</tspan><tspan dy="-2"> − V</tspan><tspan dy="2" font-size="8">TH3</tspan><tspan dy="-2"> = 0.70 V</tspan></text>
+
+          <!-- Column 2: Right Output Branch Swing -->
+          <text x="470" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">右支路 V<tspan dy="2" font-size="8.5">out</tspan><tspan dy="-2"> 摆幅窗（单位增益短接）</tspan></text>
+
+          <!-- V_out,max(M6) = 1.50V -> y = 168 -->
+          <line x1="350" y1="168" x2="555" y2="168" stroke="#94a3b8" stroke-dasharray="5,3" stroke-width="1.3" />
+          <text x="562" y="171" font-size="10.5" fill="#64748b">M<tspan dy="2" font-size="8">6</tspan><tspan dy="-2"> 饱和上限 1.50 V</tspan></text>
+
+          <!-- V_b = 1.40V -> y = 175.8 -->
+          <line x1="350" y1="175.8" x2="520" y2="175.8" stroke="#1d4ed8" stroke-width="1.5" />
+          <text x="345" y="179" text-anchor="end" font-size="11" font-weight="700" fill="#1d4ed8">V<tspan dy="2" font-size="8">b</tspan><tspan dy="-2"> = 1.40 V</tspan></text>
+
+          <!-- Forbidden gap between Vb and Vout_max(M2): 1.40 to 1.207 -> y=175.8 to 190.85 -->
+          <rect x="375" y="175.8" width="130" height="15.05" fill="#fff1f2" stroke="#fda4af" stroke-width="1" />
+          <text x="515" y="187" font-size="10.5" fill="#be123c">← V<tspan dy="2" font-size="8">ov4</tspan><tspan dy="-2"> = 0.193 V（M</tspan><tspan dy="2" font-size="8">2</tspan><tspan dy="-2"> 压占）</tspan></text>
+
+          <!-- Allowed Swing Box: 1.207V (y=190.85) down to 0.700V (y=230.4) -->
+          <rect x="375" y="190.85" width="130" height="39.55" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="2" />
+          <text x="440" y="214" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">允许摆幅 0.507 V</text>
+
+          <!-- Exact bounds labels -->
+          <line x1="355" y1="190.85" x2="375" y2="190.85" stroke="#0f766e" stroke-width="1.4" />
+          <text x="350" y="195" text-anchor="end" font-size="11" font-weight="700" fill="#0f766e">1.207 V</text>
+          <line x1="355" y1="230.4" x2="375" y2="230.4" stroke="#be123c" stroke-width="1.4" />
+          <text x="350" y="234" text-anchor="end" font-size="11" font-weight="700" fill="#be123c">0.700 V</text>
+
+          <!-- V_X = 0.507V -> y = 245.45 -->
+          <line x1="350" y1="245.45" x2="520" y2="245.45" stroke="#d97706" stroke-dasharray="4,3" stroke-width="1.4" />
+          <text x="345" y="249" text-anchor="end" font-size="11" font-weight="700" fill="#b45309">V<tspan dy="2" font-size="8">X</tspan><tspan dy="-2"> = 0.507 V</tspan></text>
+          <text x="526" y="249" font-size="10.5" fill="#b45309">V<tspan dy="2" font-size="8">X</tspan><tspan dy="-2"> = V</tspan><tspan dy="2" font-size="8">b</tspan><tspan dy="-2"> − V</tspan><tspan dy="2" font-size="8">GS4</tspan></text>
+
+          <!-- Right bracket for swing -->
+          <line x1="516" y1="193" x2="516" y2="228" stroke="#0f766e" stroke-width="1.6" marker-start="url(#arr92)" marker-end="url(#arr92)" />
+          <text x="525" y="214" font-size="11" font-weight="700" fill="#0f766e">V<tspan dy="2" font-size="8">TH4</tspan><tspan dy="-2"> − V</tspan><tspan dy="2" font-size="8">ov4</tspan><tspan dy="-2"> = 0.507 V</tspan></text>
+
+          <!-- Bottom note -->
+          <text x="440" y="274" text-anchor="middle" font-size="10.5" fill="#64748b">下方受 M<tspan dy="2" font-size="8">4</tspan><tspan dy="-2"> 线性区限制；上方受 M</tspan><tspan dy="2" font-size="8">2</tspan><tspan dy="-2"> 线性区限制（比 M</tspan><tspan dy="2" font-size="8">6</tspan><tspan dy="-2"> 更紧）</tspan></text>
+        </svg>
+        <div class="fig-caption">习题 9.2(a)(b) 电压分配图：清晰展示 $V_{D3}=0.70\text{ V}$ 与输出摆幅窗 $[0.700\text{ V},\ 1.207\text{ V}]$</div>
+      </div>
+
+      <h3>(c) 计算开环电压增益 $A_v$</h3>
+      <p>断开 $V_{\text{out}}$ 到 $G_2$ 的反馈短接线，在 $G_1, G_2$ 间施加差动小信号 $v_{\text{in}}$，电路即变为教材图 9.8(a) 所示的单端输出套筒式共源共栅运放。先计算各小信号参数（$I_D = 0.5\text{ mA}$）：</p>
+      <div class="formula-block">
+        $$g_{m1\sim 4} = \sqrt{2 \mu_n C_{ox}\left(\frac{W}{L}\right)_{1\sim 4} I_D} = \frac{2 I_D}{V_{ov1\sim 4}} = \frac{1\text{ mA}}{0.1930\text{ V}} \approx \mathbf{5.181\text{ mS}}$$
+        $$g_{m5\sim 8} = \frac{2 I_D}{|V_{ov5\sim 8}|} = \frac{1\text{ mA}}{0.35\text{ V}} \approx \mathbf{2.857\text{ mS}}$$
+        $$r_{o1\sim 4} = \frac{1}{\lambda_n I_D} = \frac{1}{0.1 \times 0.5\text{ mA}} = \mathbf{20\text{ k}\Omega}, \qquad r_{o5\sim 8} = \frac{1}{\lambda_p I_D} = \frac{1}{0.2 \times 0.5\text{ mA}} = \mathbf{10\text{ k}\Omega}$$
+      </div>
+
+      <p>采用 $A_v = G_m R_{\text{out}}$ 法（教材 9.2 节，因 $\gamma_{\text{body}} = 0$ 故 $g_{mb} = 0$）：</p>
+      <ul>
+        <li><strong>短路跨导 $G_m$</strong>：由于顶部 PMOS 级联电流镜把左臂信号电流 $+g_{m1}\frac{v_{\text{in}}}{2}$ 完整镜像到输出端，与右臂下管电流 $+g_{m2}\frac{v_{\text{in}}}{2}$ 同相叠加，故 $G_m \approx g_{m1,2} = 5.181\text{ mS}$。</li>
+        <li><strong>输出电阻 $R_{\text{out}}$</strong>：从 $V_{\text{out}}$ 分别向下、向上看共源共栅阻抗：
+          <div class="formula-block">
+            $$R_{\text{down}} \approx g_{m4} r_{o4} r_{o2} = 5.181\text{ mS} \times 20\text{ k}\Omega \times 20\text{ k}\Omega \approx 2.072\text{ M}\Omega$$
+            $$R_{\text{up}} \approx g_{m6} r_{o6} r_{o8} = 2.857\text{ mS} \times 10\text{ k}\Omega \times 10\text{ k}\Omega \approx 285.7\text{ k}\Omega$$
+            $$R_{\text{out}} = R_{\text{down}} \parallel R_{\text{up}} = 2.072\text{ M}\Omega \parallel 285.7\text{ k}\Omega \approx \mathbf{251.1\text{ k}\Omega}$$
+          </div>
+          可以看到，由于 PMOS 的 $\lambda_p = 2\lambda_n$（使 $r_{op}^2$ 仅为 $r_{on}^2$ 的 $1/4$）且 $g_{m6}$ 较小，$R_{\text{up}}$ 比 $R_{\text{down}}$ 小了 $7$ 倍多，<strong>输出电阻主要由上侧 PMOS 级联负载决定</strong>！
+        </li>
+      </ul>
+
+      <div class="formula-block">
+        $$A_v \approx g_{m1,2}\Big[(g_{m4} r_{o4} r_{o2}) \parallel (g_{m6} r_{o6} r_{o8})\Big] = 5.181\text{ mS} \times 251.1\text{ k}\Omega \approx \mathbf{1301} \quad (\mathbf{62.3\text{ dB}})$$
+      </div>
+      <p style="font-size: 14px; color: var(--ink-muted);">（Python <strong>8 管全节点精确小信号 KCL 验证</strong>：$A_{v,\text{exact}} = 1369.1$（$62.7\text{ dB}$），略高约 $5\%$ 是因为精确共源共栅上臂阻抗 $(1+g_{m6}r_{o6})r_{o8} + r_{o6} = 305.7\text{ k}\Omega$ 比近似项 $g_{m6}r_{o6}r_{o8}$ 多了 $r_{o6}+r_{o8} = 20\text{ k}\Omega$。）</p>
+
+      <h3>(d) 计算输入参考热噪声电压</h3>
+      <p>在低频下分析八个管子各自对输出噪声电流的贡献（长沟道热噪声系数 $\gamma_{\text{th}} = 2/3$，每个管子的漏极热噪声电流谱密度为 $\overline{I_{n,k}^2} = 4kT\frac{2}{3} g_{mk}$）：</p>
+      <ul>
+        <li><strong>输入对管 $M_1, M_2$</strong>：$M_1$ 的噪声电流经顶部级联电流镜以单位电流增益镜像到输出，$M_2$ 的噪声电流直接注入输出；两者不相关，故 $\overline{I_{n,\text{out}}^2}\big|_{M_{1,2}} = 2 \cdot 4kT\frac{2}{3} g_{m1,2}$。</li>
+        <li><strong>四个共源共栅管 $M_3, M_4, M_5, M_6$（低频可忽略！）</strong>：
+          <ul>
+            <li>$M_3, M_4, M_6$ 的源极分别被大电阻 $r_{o1}, r_{o2}, r_{o8}$ 强烈负反馈（退化），其噪声电流几乎全部在管内自环，几乎不流出到输出端。</li>
+            <li><strong>特别说明二极管连接的 $M_5$</strong>：虽然 $M_5$ 的栅极直连 $M_6$ 的栅极，但其下方看进 $M_3$ 漏极的阻抗高达 $g_{m3} r_{o3} r_{o1} \approx 2\text{ M}\Omega$，因此 $M_5$ 的噪声电流只在自身 $1/g_{m5}$ 上产生栅压波动 $\Delta V_{G5} = \Delta V_{G6} = -I_{n5}/g_{m5}$；而 $M_6$ 源极被 $r_{o8}$ 退化，所产生的输出噪声电流仅约 $\Delta V_{G6}/r_{o8} = -I_{n5}/(g_{m5} r_{o8})$，同样被本征增益大幅衰减！</li>
+          </ul>
+        </li>
+        <li><strong>顶部电流镜管 $M_7, M_8$</strong>：$M_8$ 的噪声电流经共栅管 $M_6$ 以单位增益直达输出；$M_7$ 的噪声电流全部流过自身 $1/g_{m7}$ 产生 $\Delta V_{G7} = \Delta V_{G8} = -I_{n7}/g_{m7}$，再驱动 $M_8$ 输出 $-I_{n7}$。两者不相关且贡献相等，故 $\overline{I_{n,\text{out}}^2}\big|_{M_{7,8}} = 2 \cdot 4kT\frac{2}{3} g_{m7,8}$。</li>
+      </ul>
+
+      <p>将总输出噪声电流谱密度除以跨导平方 $G_m^2 = g_{m1,2}^2$，即得教材式 (9.45) 形式的输入参考热噪声电压谱密度：</p>
+      <div class="formula-block">
+        $$\overline{V_{n,\text{in}}^2} = \frac{\overline{I_{n,\text{out}}^2}}{g_{m1,2}^2} = 4kT \cdot \frac{2}{3} \cdot 2\left(\frac{1}{g_{m1,2}} + \frac{g_{m7,8}}{g_{m1,2}^2}\right) = \frac{16 kT}{3 g_{m1,2}}\left(1 + \frac{g_{m7,8}}{g_{m1,2}}\right)$$
+        $$\overline{V_{n,\text{in}}^2} = \frac{16 \times 1.38 \times 10^{-23} \times 300}{3 \times 5.181 \times 10^{-3}}\left(1 + \frac{2.857}{5.181}\right) = 4.261 \times 10^{-18} \times 1.5514 \approx \mathbf{6.61 \times 10^{-18}\text{ V}^2/\text{Hz}}$$
+        $$\sqrt{\overline{V_{n,\text{in}}^2}} \approx \mathbf{2.57\text{ nV}/\sqrt{\text{Hz}}}$$
+      </div>
+
+      <!-- SVG 2: Exact 8-transistor noise share bar -->
+      <div class="svg-box">
+        <svg viewBox="0 0 640 165" width="610" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
+          <text x="320" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">8 管全节点精确 KCL 验证：各晶体管输入参考热噪声功率占比（总计 2.55 nV/√Hz）</text>
+
+          <!-- Stacked horizontal bar: width 560px from x=40 to 600 -->
+          <!-- M1: 32.74% (183.3px), M2: 32.74% (183.3px), M7: 17.22% (96.4px), M8: 17.26% (96.7px), M3-6: 0.04% (0.3px) -->
+          <rect x="40" y="40" width="183.3" height="38" rx="4" fill="#4f46e5" />
+          <text x="131.6" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">M₁: 32.74%</text>
+
+          <rect x="225.3" y="40" width="181.3" height="38" rx="2" fill="#6366f1" />
+          <text x="316" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">M₂: 32.74%</text>
+
+          <rect x="408.6" y="40" width="94.4" height="38" rx="2" fill="#0f766e" />
+          <text x="455.8" y="64" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">M₇: 17.22%</text>
+
+          <rect x="505" y="40" width="93" height="38" rx="4" fill="#14b8a6" />
+          <text x="551.5" y="64" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">M₈: 17.26%</text>
+
+          <!-- Bracket annotations below -->
+          <path d="M 42 86 L 42 94 L 405 94 L 405 86" fill="none" stroke="#4f46e5" stroke-width="1.5" />
+          <text x="223" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3730a3">输入差动对 M₁, M₂ 合计：65.48%</text>
+
+          <path d="M 410 86 L 410 94 L 598 94 L 598 86" fill="none" stroke="#0f766e" stroke-width="1.5" />
+          <text x="504" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">负载电流镜 M₇, M₈ 合计：34.48%</text>
+
+          <!-- Cascode note -->
+          <rect x="85" y="126" width="470" height="28" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+          <text x="320" y="144" text-anchor="middle" font-size="11" fill="#475569">四个共源共栅管合计仅占 <tspan font-weight="700" fill="#be123c">0.044%</tspan>（M₃,M₄ 各 0.003%，M₅ 0.018%，M₆ 0.020%），低频完全可忽略</text>
+        </svg>
+        <div class="fig-caption">习题 9.2(d) 精确八管热噪声贡献分解：手算公式 $2.57\text{ nV}/\sqrt{\text{Hz}}$ 与精确解 $2.55\text{ nV}/\sqrt{\text{Hz}}$ 误差不足 $0.8\%$</div>
+      </div>
+
+      <div class="answer-box">
+        <strong class="box-title">习题 9.2 最终结论（有效尺寸 $L = 0.5\ \mu\text{m}$）</strong>
+        (a) $M_5 \sim M_8$ 的最小栅宽为 <strong>$W_{5\sim 8,\min} \approx 106.4\ \mu\text{m}$</strong>（$(W/L)_{5\sim 8} \approx 212.9$；若直流方程计入 $1+\lambda_p V_{SD5}=1.23$，则为 $86.5\ \mu\text{m}$）。<br />
+        (b) 允许输出范围为 $0.700\text{ V} \sim 1.207\text{ V}$，最大输出电压摆幅为 <strong>$0.507\text{ V}$</strong>。<br />
+        (c) 开环电压增益为 <strong>$A_v \approx 1301$（约 $62.3\text{ dB}$）</strong>（八管精确 KCL 为 $1369$ / $62.7\text{ dB}$）。<br />
+        (d) 室温输入参考热噪声电压谱密度为 <strong>$\overline{V_{n,\text{in}}^2} \approx 6.61 \times 10^{-18}\text{ V}^2/\text{Hz}$</strong>，即 <strong>$2.57\text{ nV}/\sqrt{\text{Hz}}$</strong>。
+      </div>
+    </section>
+
+    <!-- ==================== PROBLEM 9.3 ==================== -->
+    <section class="card" id="p9-3">
+      <div class="problem-header">
+        <h2 class="problem-title"><span class="prob-num">习题 9.3</span> PMOS 输入折叠式共源共栅运放设计：功耗、摆幅、增益与共模输入下限</h2>
+        <span class="prob-tag">开放性电路设计 · 教材第 280 页</span>
+      </div>
+
+      <div class="statement">
+        <span class="statement-label">原题题干</span>
+        设计图 9.13 中折叠式共源共栅运放，要求如下：最大差动摆幅 $2.4\text{ V}$，总功耗 $= 6\text{ mW}$。如果所有晶体管的沟道长度均为 $0.5\ \mu\text{m}$，总的电压增益是多少？输入共模电平能低到零吗？
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div class="intuition" style="margin-top: 0;">
+            <strong class="box-title">设计思路：从“功耗 → 电流分配 → 摆幅余度 → 尺寸与偏置 → 增益与共模验证”五步法</strong>
+            <ol style="margin-bottom: 0;">
+              <li><strong>总电流由 $M_5, M_6$ 汇总</strong>：输入对电流 $I_{SS}$ 与共源共栅支路电流 $I_{D9}+I_{D10}$ 最终都在折叠点 $X, Y$ 汇入 $M_5, M_6$ 流向地，故总电源电流 $I_{\text{total}} = I_{D5} + I_{D6} = P_{\text{total}}/V_{DD}$。</li>
+              <li><strong>摆幅方程只约束 $M_3, M_5, M_7, M_9$</strong>：输入对 $M_1, M_2$ 的过驱动电压 $|V_{ov1,2}|$ <strong>不占用</strong>输出摆幅！因此给 $M_1, M_2$ 选较小的 $|V_{ov1,2}|$ 可以直接换取高跨导 $g_{m1,2}$ 与更高的总增益，同时还能抬高输入共模上限。</li>
+              <li><strong>本题未设 $\gamma = 0$</strong>：计算 $V_{b1}, V_{b2}$ 以及共源共栅管 $M_3, M_7$ 的输出阻抗增益时，应按表 2.1 与教材式 (9.12) 计入体效应（$\gamma_n = 0.45\text{ V}^{1/2}, \gamma_p = 0.4\text{ V}^{1/2}$ 与 $g_{mb3}, g_{mb7}$）。</li>
+            </ol>
+          </div>
+        </div>
+        <div class="fig-wrap" style="margin: 0;">
+          <img src="images/ch9_9.3_图9.13.png" alt="图 9.13 以共源共栅 PMOS 为负载的折叠共源共栅运放" class="md" />
+          <div class="fig-caption">教材原图 9.13（第 249 页）</div>
+        </div>
+      </div>
+
+      <h3>一、功耗与支路电流分配</h3>
+      <p>已知电源电压 $V_{DD} = 3\text{ V}$、总功耗 $P_{\text{total}} = 6\text{ mW}$，忽略外围偏置基准支路时，核心运放总电流为：</p>
+      <div class="formula-block">
+        $$I_{\text{total}} = I_{D5} + I_{D6} = \frac{P_{\text{total}}}{V_{DD}} = \frac{6\text{ mW}}{3\text{ V}} = 2\text{ mA} \implies I_{D5} = I_{D6} = \mathbf{1\text{ mA}}$$
+      </div>
+      <p>参照教材例 9.6（第 251 页）的均衡分配原则，将总电流等分给输入差动对与两条共源共栅输出支路（既兼顾摆率对称，也避免折叠支路电流过小导致 $M_3, M_4$ 截止风险）：</p>
+      <div class="formula-block">
+        $$I_{SS} = 1\text{ mA} \;\Longrightarrow\; I_{D1} = I_{D2} = \mathbf{0.5\text{ mA}}, \qquad I_{D3} = I_{D4} = I_{D7} = I_{D8} = I_{D9} = I_{D10} = \mathbf{0.5\text{ mA}}$$
+      </div>
+
+      <h3>二、输出摆幅预算与过驱动电压分配</h3>
+      <p>由教材第 248 页公式，当偏置电压 $V_{b1}, V_{b2}$ 选至最优（使 $V_X = V_{ov5}$、$V_{D9} = V_{DD} - |V_{ov9}|$）时，单端输出摆幅为 $[V_{ov3}+V_{ov5},\; V_{DD}-(|V_{ov7}|+|V_{ov9}|)]$，差动峰-峰值摆幅为：</p>
+      <div class="formula-block">
+        $$V_{\text{swing,diff}} = 2\Big[V_{DD} - \big(V_{ov3} + V_{ov5} + |V_{ov7}| + |V_{ov9}|\big)\Big] = 2.4\text{ V}$$
+        $$\implies V_{ov3} + V_{ov5} + |V_{ov7}| + |V_{ov9}| = 3.0 - 1.2 = \mathbf{1.80\text{ V}}$$
+      </div>
+
+      <p>结合各管电流与迁移率特征，给出如下<strong>工程均衡分配方案</strong>：</p>
+      <ul>
+        <li><strong>$M_5, M_6$（$I_D = 1\text{ mA}$，NMOS）</strong>：流过双倍电流，分配较大过驱动 <strong>$V_{ov5,6} = 0.50\text{ V}$</strong>，以减小 $W_{5,6}$ 及折叠点 $X, Y$ 处的寄生电容。</li>
+        <li><strong>$M_7 \sim M_{10}$（$I_D = 0.5\text{ mA}$，PMOS）</strong>：PMOS 迁移率约为 NMOS 的 $1/3.5$，分配 <strong>$|V_{ov7,8}| = |V_{ov9,10}| = 0.50\text{ V}$</strong>，保持尺寸紧凑。</li>
+        <li><strong>$M_3, M_4$（$I_D = 0.5\text{ mA}$，NMOS 共源共栅管）</strong>：分配剩余 <strong>$V_{ov3,4} = 0.30\text{ V}$</strong>，既获得较高 $g_{m3,4}$（增大向下看的输出阻抗并推高折叠点极点），又因 NMOS 迁移率高而尺寸很小。</li>
+        <li><strong>$M_1, M_2$（$I_D = 0.5\text{ mA}$，PMOS 输入对）</strong>：不占用输出摆幅，取 <strong>$|V_{ov1,2}| = 0.30\text{ V}$</strong>，以显著提高主跨导 $g_{m1,2}$、降低热噪声并放宽输入共模上限。</li>
+      </ul>
+      <p>核验输出范围：单端输出最低 $V_{\text{out,min}} = 0.50 + 0.30 = \mathbf{0.80\text{ V}}$，最高 $V_{\text{out,max}} = 3.0 - (0.50 + 0.50) = \mathbf{2.00\text{ V}}$，最佳输出共模电平 $V_{\text{out,CM}} = \mathbf{1.40\text{ V}}$，差动最大摆幅正好为 $2 \times (2.00 - 0.80) = \mathbf{2.40\text{ V}}$！</p>
+
+      <h3>三、晶体管尺寸计算与直流偏置电压 $V_{b1} \sim V_{b4}$</h3>
+      <p>所有晶体管沟道长度均取 $L = 0.5\ \mu\text{m}$，由 $\frac{W}{L} = \frac{2 I_D}{\mu C_{ox} V_{ov}^2}$ 及 $g_m = \frac{2 I_D}{|V_{ov}|}$、$r_o = \frac{1}{\lambda I_D}$ 算得全部器件设计表：</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>晶体管</th>
+              <th>类型</th>
+              <th>$I_D$ (mA)</th>
+              <th>$|V_{ov}|$ (V)</th>
+              <th>$W/L$</th>
+              <th>$W / L$ ($\mu\text{m}$)</th>
+              <th>$g_m$ (mS)</th>
+              <th>$r_o$ (k$\Omega$)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>$M_1, M_2$</strong></td>
+              <td>PMOS 输入对</td>
+              <td>$0.5$</td>
+              <td>$0.30$</td>
+              <td>$289.7$</td>
+              <td><strong>$144.9 / 0.5$</strong></td>
+              <td>$3.333$</td>
+              <td>$10$</td>
+            </tr>
+            <tr>
+              <td><strong>$M_3, M_4$</strong></td>
+              <td>NMOS 共栅管</td>
+              <td>$0.5$</td>
+              <td>$0.30$</td>
+              <td>$82.8$</td>
+              <td><strong>$41.4 / 0.5$</strong></td>
+              <td>$3.333$</td>
+              <td>$20$</td>
+            </tr>
+            <tr>
+              <td><strong>$M_5, M_6$</strong></td>
+              <td>NMOS 折叠电流沉</td>
+              <td>$1.0$</td>
+              <td>$0.50$</td>
+              <td>$59.6$</td>
+              <td><strong>$29.8 / 0.5$</strong></td>
+              <td>$4.000$</td>
+              <td>$10$</td>
+            </tr>
+            <tr>
+              <td><strong>$M_7, M_8$</strong></td>
+              <td>PMOS 共栅负载</td>
+              <td>$0.5$</td>
+              <td>$0.50$</td>
+              <td>$104.3$</td>
+              <td><strong>$52.2 / 0.5$</strong></td>
+              <td>$2.000$</td>
+              <td>$10$</td>
+            </tr>
+            <tr>
+              <td><strong>$M_9, M_{10}$</strong></td>
+              <td>PMOS 电流源负载</td>
+              <td>$0.5$</td>
+              <td>$0.50$</td>
+              <td>$104.3$</td>
+              <td><strong>$52.2 / 0.5$</strong></td>
+              <td>$2.000$</td>
+              <td>$10$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><strong>计算四个偏置电压 $V_{b1} \sim V_{b4}$</strong>（考虑 $M_3, M_4$ 与 $M_7, M_8$ 的体效应，衬底分别接 GND 和 $V_{DD}$）：</p>
+      <div class="formula-block">
+        $$V_{b4} = V_{GS5} = V_{TH,n0} + V_{ov5} = 0.70 + 0.50 = \mathbf{1.20\text{ V}}$$
+        $$V_{SB3} = V_X = V_{ov5} = 0.50\text{ V} \implies V_{TH3} = 0.70 + 0.45\big(\sqrt{0.9 + 0.5} - \sqrt{0.9}\big) \approx 0.806\text{ V}$$
+        $$V_{b1} = V_X + V_{GS3} = V_{ov5} + V_{ov3} + V_{TH3} = 0.50 + 0.30 + 0.806 = \mathbf{1.606\text{ V}}$$
+        $$V_{b3} = V_{DD} - |V_{GS9}| = 3.0 - (0.80 + 0.50) = \mathbf{1.70\text{ V}}$$
+        $$V_{BS7} = |V_{ov9}| = 0.50\text{ V} \implies |V_{TH7}| = 0.80 + 0.40\big(\sqrt{0.8 + 0.5} - \sqrt{0.8}\big) \approx 0.898\text{ V}$$
+        $$V_{b2} = V_{DD} - |V_{ov9}| - |V_{GS7}| = 3.0 - 0.50 - (0.50 + 0.898) = \mathbf{1.102\text{ V}}$$
+      </div>
+
+      <h3>四、计算总电压增益 $|A_v|$</h3>
+      <p>由教材式 (9.12)（第 249 页），折叠式共源共栅运放的小信号差动电压增益为：</p>
+      <div class="formula-block">
+        $$|A_v| \approx g_{m1}\Big\{\big[(g_{m3} + g_{mb3})\,r_{o3}\,(r_{o1} \parallel r_{o5})\big] \;\Big\|\; \big[(g_{m7} + g_{mb7})\,r_{o7}\,r_{o9}\big]\Big\}$$
+      </div>
+      <p>计算 $M_3$ 与 $M_7$ 的背栅跨导 $g_{mb} = \eta g_m$（其中 $\eta = \frac{\gamma}{2\sqrt{2\Phi_F + |V_{SB}|}}$）：</p>
+      <div class="formula-block">
+        $$\eta_3 = \frac{0.45}{2\sqrt{0.9 + 0.5}} \approx 0.1902 \implies g_{mb3} = 0.1902 \times 3.333\text{ mS} \approx 0.634\text{ mS}$$
+        $$\eta_7 = \frac{0.40}{2\sqrt{0.8 + 0.5}} \approx 0.1754 \implies g_{mb7} = 0.1754 \times 2.000\text{ mS} \approx 0.351\text{ mS}$$
+      </div>
+      <p>代入 $r_{o1} \parallel r_{o5} = 10\text{ k}\Omega \parallel 10\text{ k}\Omega = 5\text{ k}\Omega$、$r_{o3} = 20\text{ k}\Omega$、$r_{o7} = r_{o9} = 10\text{ k}\Omega$：</p>
+      <div class="formula-block">
+        $$R_{\text{down}} = (g_{m3} + g_{mb3})\,r_{o3}\,(r_{o1} \parallel r_{o5}) = (3.333 + 0.634)\text{ mS} \times 20\text{ k}\Omega \times 5\text{ k}\Omega \approx 396.7\text{ k}\Omega$$
+        $$R_{\text{up}} = (g_{m7} + g_{mb7})\,r_{o7}\,r_{o9} = (2.000 + 0.351)\text{ mS} \times 10\text{ k}\Omega \times 10\text{ k}\Omega \approx 235.1\text{ k}\Omega$$
+        $$R_{\text{out}} = R_{\text{down}} \parallel R_{\text{up}} = 396.7\text{ k}\Omega \parallel 235.1\text{ k}\Omega \approx \mathbf{147.6\text{ k}\Omega}$$
+        $$|A_v| \approx g_{m1} R_{\text{out}} = 3.333\text{ mS} \times 147.6\text{ k}\Omega \approx \mathbf{492} \quad (\mathbf{53.8\text{ dB}})$$
+      </div>
+      <p style="font-size: 14px; color: var(--ink-muted);">（精确半边电路 KCL 验证得 $|A_{v,\text{exact}}| = 504.7$ / $54.1\text{ dB}$；若忽略背栅跨导 $g_{mb3}, g_{mb7}$，则 $R_{\text{down}} = 333.3\text{ k}\Omega$、$R_{\text{up}} = 200.0\text{ k}\Omega$、$R_{\text{out}} = 125.0\text{ k}\Omega$，对应 $|A_v| \approx \mathbf{417}$ / $52.4\text{ dB}$。）</p>
+
+      <div class="warn-box">
+        <strong class="box-title">与老版参考答案的对比及两处改进说明</strong>
+        老版手写解答选了 $V_{ov3}=0.30\text{ V},\ V_{ov5}=0.44\text{ V},\ |V_{ov7,9}|=0.53\text{ V}$，并且顺手也把输入对选成 $|V_{ov1,2}| = 0.53\text{ V}$，结果仅得到 $A_v = 228$（$47.2\text{ dB}$）。对比可见两处值得注意的问题：<br />
+        1. <strong>前后自相矛盾地漏掉了 $g_{mb}$</strong>：老答案在算 $V_{b1}, V_{b2}$ 时明明计入了体效应 $\gamma_n, \gamma_p$，但在紧接着的增益公式里却把教材式 (9.12) 中的 $g_{mb3}, g_{mb7}$ 给漏掉了（即使按它的尺寸，补上 $g_{mb}$ 后增益应为 $268.5$ 而非 $228$）。<br />
+        2. <strong>白白浪费了输入对的增益潜力</strong>：$|V_{ov1,2}|$ 不在输出摆幅约束内，将其从 $0.53\text{ V}$ 降到 $0.30\text{ V}$ 即可在<strong>零额外功耗、零摆幅损失</strong>的前提下将总增益直接翻倍至 <strong>$492$（$53.8\text{ dB}$）</strong>！
+      </div>
+
+      <h3>五、输入共模电平能低到零吗？（输入共模范围分析）</h3>
+      <p><strong>结论：能！输入共模电平不仅可以低到 $0\text{ V}$，甚至可以略低于地电位。</strong></p>
+      <p>逐项验证 PMOS 输入差动对 $M_1, M_2$ 的饱和条件：</p>
+      <ul>
+        <li>
+          <strong>最小输入共模电平 $V_{\text{in,CM,min}}$（保证 $M_1, M_2$ 不进入线性区）</strong>：
+          对于 PMOS 管 $M_1, M_2$，饱和条件是漏极电位不高于栅极加一个阈值电压，即 $V_X \le V_{\text{in,CM}} + |V_{TH1}|$。将 $M_1, M_2$ 的 n 阱与共源点相连以消除体效应（教材第 248 页建议，此时 $|V_{TH1}| = |V_{TH,p0}| = 0.80\text{ V}$ 为最保守情形）：
+          <div class="formula-block">
+            $$V_{\text{in,CM,min}} = V_X - |V_{TH1}| = V_{ov5} - |V_{TH,p0}| = 0.50\text{ V} - 0.80\text{ V} = \mathbf{-0.30\text{ V}} < 0\text{ V}$$
+          </div>
+          <em>物理直观校验（取 $V_{\text{in,CM}} = 0\text{ V}$）</em>：此时 $M_1, M_2$ 的共源点电位为 $V_S = 0 + |V_{GS1}| = 0.80 + 0.30 = 1.10\text{ V}$，则 $V_{SD1} = V_S - V_X = 1.10 - 0.50 = 0.60\text{ V} > |V_{ov1}| = 0.30\text{ V}$，$M_1, M_2$ 处于深饱和态；同时上方尾电流源 $I_{SS}$ 两端拥有高达 $3.0 - 1.10 = 1.90\text{ V}$ 的富裕压降！若 n 阱接 $V_{DD}$，体效应会进一步增大 $|V_{TH1}|$，使 $V_{\text{in,CM,min}}$ 更低。
+        </li>
+        <li>
+          <strong>最大输入共模电平 $V_{\text{in,CM,max}}$（保证尾电流源 $I_{SS}$ 正常工作）</strong>：
+          $$V_{\text{in,CM,max}} = V_{DD} - V_{I_{SS},\min} - |V_{GS1}| = 3.0 - V_{I_{SS},\min} - 1.10$$
+          对于图 9.13 的理想电流源（$V_{I_{SS},\min}=0$），$V_{\text{in,CM,max}} = 1.90\text{ V}$；若实际采用 PMOS 尾电流源且留出 $0.30\text{ V}$ 过驱动余量，则 $V_{\text{in,CM,max}} = \mathbf{1.60\text{ V}}$。
+        </li>
+      </ul>
+
+      <!-- SVG 3: Folded cascode voltage budget & input CM diagram -->
+      <div class="svg-box">
+        <svg viewBox="0 0 680 335" width="650" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
+          <defs>
+            <marker id="arr93" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e" />
+            </marker>
+            <marker id="arr93b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5" />
+            </marker>
+          </defs>
+          <text x="340" y="20" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e293b">习题 9.3 折叠式共源共栅运放：输出摆幅余度与输入共模电平对照（含 0 V 工作点）</text>
+
+          <!-- Vertical axis: y = 278 - V * 74  (3V=56, 2V=130, 1V=204, 0V=278, -0.3V=300.2) -->
+          <line x1="68" y1="312" x2="68" y2="46" stroke="#334155" stroke-width="1.6" />
+          <line x1="62" y1="56" x2="72" y2="56" stroke="#334155" stroke-width="1.5" />
+          <text x="56" y="60" text-anchor="end" font-size="11.5" font-weight="600" fill="#334155">3.0 V</text>
+          <line x1="62" y1="130" x2="72" y2="130" stroke="#334155" stroke-width="1.5" />
+          <text x="56" y="134" text-anchor="end" font-size="11.5" fill="#475569">2.0 V</text>
+          <line x1="62" y1="204" x2="72" y2="204" stroke="#334155" stroke-width="1.5" />
+          <text x="56" y="208" text-anchor="end" font-size="11.5" fill="#475569">1.0 V</text>
+          <line x1="62" y1="278" x2="72" y2="278" stroke="#be123c" stroke-width="1.8" />
+          <text x="56" y="282" text-anchor="end" font-size="11.5" font-weight="700" fill="#be123c">0 V</text>
+          <line x1="62" y1="300.2" x2="72" y2="300.2" stroke="#4f46e5" stroke-width="1.3" />
+          <text x="56" y="304" text-anchor="end" font-size="10.5" font-weight="600" fill="#4f46e5">-0.3 V</text>
+
+          <!-- Guide lines -->
+          <line x1="72" y1="56" x2="645" y2="56" stroke="#cbd5e1" stroke-dasharray="4,3" stroke-width="1.2" />
+          <line x1="72" y1="278" x2="645" y2="278" stroke="#fda4af" stroke-dasharray="5,3" stroke-width="1.4" />
+
+          <!-- LEFT PANEL: Output Cascode Stack -->
+          <text x="200" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">共源共栅输出支路（单端 1.2 V → 差动 2.4 V）</text>
+
+          <!-- M9: 3.0 to 2.5 -> y=56 to 93 -->
+          <rect x="115" y="56" width="120" height="37" rx="3" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4" />
+          <text x="175" y="79" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">|V<tspan dy="2" font-size="8">ov9</tspan><tspan dy="-2">| = 0.50 V</tspan></text>
+
+          <!-- M7: 2.5 to 2.0 -> y=93 to 130 -->
+          <rect x="115" y="93" width="120" height="37" rx="3" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.4" />
+          <text x="175" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">|V<tspan dy="2" font-size="8">ov7</tspan><tspan dy="-2">| = 0.50 V</tspan></text>
+
+          <!-- Output Swing: 2.0 to 0.8 -> y=130 to 218.8 -->
+          <rect x="115" y="130" width="120" height="88.8" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="2" />
+          <text x="175" y="166" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">单端摆幅 1.20 V</text>
+          <text x="175" y="184" text-anchor="middle" font-size="10.5" fill="#0f766e">[0.80 V, 2.00 V]</text>
+          <text x="175" y="202" text-anchor="middle" font-size="10.5" font-weight="600" fill="#115e59">V<tspan dy="2" font-size="8">out,CM</tspan><tspan dy="-2"> = 1.40 V</tspan></text>
+
+          <!-- M3: 0.8 to 0.5 -> y=218.8 to 241 -->
+          <rect x="115" y="218.8" width="120" height="22.2" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1.4" />
+          <text x="175" y="234" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">V<tspan dy="2" font-size="8">ov3</tspan><tspan dy="-2"> = 0.30 V</tspan></text>
+
+          <!-- M5: 0.5 to 0.0 -> y=241 to 278 -->
+          <rect x="115" y="241" width="120" height="37" rx="3" fill="#fde68a" stroke="#d97706" stroke-width="1.4" />
+          <text x="175" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">V<tspan dy="2" font-size="8">ov5</tspan><tspan dy="-2"> = 0.50 V</tspan></text>
+
+          <!-- Bias voltage markers on right of column 1 -->
+          <circle cx="255" cy="152.2" r="3" fill="#4f46e5" />
+          <text x="263" y="156" font-size="10.5" fill="#3730a3">V<tspan dy="2" font-size="8">b3</tspan><tspan dy="-2"> = 1.70 V</tspan></text>
+          <circle cx="255" cy="159.2" r="3" fill="#d97706" />
+          <text x="263" y="170" font-size="10.5" fill="#b45309">V<tspan dy="2" font-size="8">b1</tspan><tspan dy="-2"> = 1.61 V</tspan></text>
+          <circle cx="255" cy="189.2" r="3" fill="#d97706" />
+          <text x="263" y="193" font-size="10.5" fill="#b45309">V<tspan dy="2" font-size="8">b4</tspan><tspan dy="-2"> = 1.20 V</tspan></text>
+          <circle cx="255" cy="196.5" r="3" fill="#4f46e5" />
+          <text x="263" y="207" font-size="10.5" fill="#3730a3">V<tspan dy="2" font-size="8">b2</tspan><tspan dy="-2"> = 1.10 V</tspan></text>
+
+          <!-- V_X horizontal dashed link across to right panel: 0.50V -> y=241 -->
+          <line x1="235" y1="241" x2="615" y2="241" stroke="#d97706" stroke-dasharray="4,3" stroke-width="1.5" />
+          <text x="348" y="236" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">折叠点 V<tspan dy="2" font-size="8">X</tspan><tspan dy="-2"> = 0.50 V</tspan></text>
+
+          <!-- RIGHT PANEL: Input CM Range -->
+          <text x="515" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="#4f46e5">PMOS 输入共模范围（包含 0 V！）</text>
+
+          <!-- Tail Iss + Vgs1 headroom at max Vin,CM=1.60V (y=159.6) -->
+          <rect x="425" y="56" width="145" height="22.2" rx="3" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2" />
+          <text x="497.5" y="71" text-anchor="middle" font-size="10" fill="#475569">尾电流源余量 ~0.30 V</text>
+
+          <rect x="425" y="78.2" width="145" height="81.4" rx="3" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="3,2" stroke-width="1.2" />
+          <text x="497.5" y="115" text-anchor="middle" font-size="10.5" fill="#475569">|V<tspan dy="2" font-size="8">GS1</tspan><tspan dy="-2">| = 1.10 V</tspan></text>
+          <text x="497.5" y="132" text-anchor="middle" font-size="9.5" fill="#64748b">（|V<tspan dy="2" font-size="7.5">TH1</tspan><tspan dy="-2">|=0.80, |V</tspan><tspan dy="2" font-size="7.5">ov1</tspan><tspan dy="-2">|=0.30）</tspan></text>
+
+          <!-- Allowed Input CM Range: 1.60V (y=159.6) down to -0.30V (y=300.2) -->
+          <rect x="425" y="159.6" width="145" height="140.6" rx="4" fill="#eef2ff" stroke="#4f46e5" stroke-width="2" />
+          <text x="497.5" y="196" text-anchor="middle" font-size="12" font-weight="700" fill="#3730a3">允许 V<tspan dy="2" font-size="8.5">in,CM</tspan><tspan dy="-2"> 范围</tspan></text>
+          <text x="497.5" y="214" text-anchor="middle" font-size="11" font-weight="600" fill="#4338ca">−0.30 V ~ 1.60 V</text>
+          <text x="497.5" y="231" text-anchor="middle" font-size="9.5" fill="#64748b">（理想 I<tspan dy="2" font-size="7.5">SS</tspan><tspan dy="-2"> 上限 1.90 V）</tspan></text>
+
+          <!-- Highlight 0V point inside allowed range -->
+          <circle cx="497.5" cy="278" r="5" fill="#be123c" />
+          <line x1="504" y1="278" x2="576" y2="278" stroke="#be123c" stroke-width="1.3" stroke-dasharray="3,2" />
+          <text x="582" y="274" font-size="11" font-weight="700" fill="#be123c">V<tspan dy="2" font-size="8">in,CM</tspan><tspan dy="-2"> = 0 V</tspan></text>
+          <text x="582" y="290" font-size="10" font-weight="600" fill="#0f766e">✓ 仍有 0.30 V 余量</text>
+
+          <!-- Show |V_TH1| drop from V_X (0.50V) to -0.30V cleanly on the LEFT of the purple box -->
+          <line x1="412" y1="244" x2="412" y2="297" stroke="#4f46e5" stroke-width="1.5" marker-start="url(#arr93b)" marker-end="url(#arr93b)" />
+          <text x="404" y="271" text-anchor="end" font-size="10.5" font-weight="700" fill="#3730a3">|V<tspan dy="2" font-size="7.5">TH1</tspan><tspan dy="-2">| = 0.80 V</tspan></text>
+
+          <text x="497.5" y="320" text-anchor="middle" font-size="10.5" font-weight="700" fill="#3730a3">V<tspan dy="2" font-size="8">in,CM,min</tspan><tspan dy="-2"> = V</tspan><tspan dy="2" font-size="8">X</tspan><tspan dy="-2"> − |V</tspan><tspan dy="2" font-size="8">TH1</tspan><tspan dy="-2">| = 0.50 − 0.80 = −0.30 V</tspan></text>
+        </svg>
+        <div class="fig-caption">习题 9.3 电位映射图：输出摆幅达 $2.40\text{ V}$（差动），且 PMOS 输入级使共模输入可轻松低至 $0\text{ V}$</div>
+      </div>
+
+      <div class="answer-box">
+        <strong class="box-title">习题 9.3 最终结论（开放性设计推荐方案，有效沟道长度 $L = 0.5\ \mu\text{m}$）</strong>
+        <ul>
+          <li><strong>电流与功耗</strong>：$I_{SS} = 1\text{ mA}$，$I_{D1,2} = I_{D3,4} = I_{D7\sim 10} = 0.5\text{ mA}$，$I_{D5,6} = 1\text{ mA}$，总功耗 $P = 3\text{ V} \times 2\text{ mA} = \mathbf{6\text{ mW}}$。</li>
+          <li><strong>器件宽长比（$L = 0.5\ \mu\text{m}$）</strong>：$W_{1,2} = 144.9\ \mu\text{m}$，$W_{3,4} = 41.4\ \mu\text{m}$，$W_{5,6} = 29.8\ \mu\text{m}$，$W_{7\sim 10} = 52.2\ \mu\text{m}$；偏置电压 $V_{b1} = 1.61\text{ V}$、$V_{b2} = 1.10\text{ V}$、$V_{b3} = 1.70\text{ V}$、$V_{b4} = 1.20\text{ V}$；最大差动摆幅 <strong>$2.40\text{ V}$</strong>（单端 $0.80\text{ V} \sim 2.00\text{ V}$）。</li>
+          <li><strong>总电压增益</strong>：计入体效应背栅跨导 $g_{mb3}, g_{mb7}$ 时，<strong>$|A_v| \approx 492$（约 $53.8\text{ dB}$）</strong>（若忽略 $g_{mb}$ 为 $417$ / $52.4\text{ dB}$；不同 $|V_{ov}|$ 分配会对应不同增益值）。</li>
+          <li><strong>输入共模电平能否低到零</strong>：<strong>能！</strong> 由于 $V_{\text{in,CM,min}} = V_{ov5} - |V_{TH1}| = 0.50 - 0.80 = \mathbf{-0.30\text{ V}} < 0\text{ V}$，当 $V_{\text{in,CM}} = 0\text{ V}$ 时所有晶体管均稳妥工作在饱和区。</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="footer">
+      模拟 CMOS 集成电路设计 · 第九章作业解答（所有公式、八管全节点小信号增益与热噪声分解均经 Python / NumPy 严格验证）
+    </footer>
+
+  </main>
+</body>
+</html>
