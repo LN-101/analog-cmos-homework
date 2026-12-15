@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>模拟 CMOS 集成电路设计 — 第五章精讲（5.2 共源共栅电流镜 → 5.3.1 大信号分析）</title>
+  <link rel="stylesheet" href="assets/katex/katex.min.css" />
+  <script defer src="assets/katex/katex.min.js"></script>
+  <script defer src="assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-light: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #4338ca;
+      --primary-dark: #312e81;
+      --primary-soft: #eef2ff;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --rose: #be123c;
+      --rose-soft: #fff1f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.78;
+      font-size: 15.5px;
+      overflow-x: clip;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 700;
+      color: var(--primary-dark);
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .brand-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .nav-links a.hw-link {
+      background: var(--teal-soft);
+      color: var(--teal);
+      border: 1px solid #99f6e4;
+      font-weight: 600;
+    }
+
+    .nav-links a.hw-link:hover {
+      background: #ccfbf1;
+    }
+
+    .print-btn {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .print-btn:hover { opacity: 0.85; }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 68px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #312e81 55%, #4338ca 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 32px 36px;
+      margin-bottom: 24px;
+      box-shadow: 0 12px 32px rgba(49, 46, 129, 0.22);
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 27px;
+      letter-spacing: 0.4px;
+      line-height: 1.3;
+    }
+
+    .hero p {
+      margin: 0 0 18px;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 15px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .hero-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      padding: 4px 13px;
+      font-size: 13px;
+      color: #f8fafc;
+    }
+
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .road-step {
+      display: block;
+      text-decoration: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      color: inherit;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .road-step:hover {
+      transform: translateY(-2px);
+      border-color: #a5b4fc;
+      box-shadow: 0 6px 18px rgba(67, 56, 202, 0.1);
+    }
+
+    .road-num {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .road-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .road-desc {
+      font-size: 12.5px;
+      color: var(--ink-light);
+      line-height: 1.45;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 72px;
+    }
+
+    .lec-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .lec-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0;
+      font-size: 21px;
+      color: var(--primary-dark);
+    }
+
+    .lec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .lec-tag {
+      font-size: 12.5px;
+      color: var(--ink-light);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    h3 {
+      margin: 24px 0 10px;
+      font-size: 17px;
+      color: var(--ink);
+      display: block;
+      position: relative;
+      padding-left: 12px;
+      line-height: 1.5;
+    }
+
+    h3::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 4px;
+      width: 4px;
+      height: 18px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+
+    h4 {
+      margin: 16px 0 8px;
+      font-size: 15.5px;
+      color: var(--primary-dark);
+    }
+
+    p { margin: 8px 0 12px; }
+    ul, ol { margin: 6px 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+
+    .teacher-say {
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+      border-left: 4px solid var(--primary);
+      border-radius: 0 12px 12px 0;
+      padding: 15px 18px;
+      margin: 12px 0 18px;
+      color: #1e293b;
+    }
+
+    .teacher-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--primary);
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .intuition {
+      background: var(--blue-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0 18px;
+    }
+
+    .intuition strong.box-title {
+      color: #1e3a8a;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .pitfall {
+      background: var(--amber-soft);
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 0 10px 10px 0;
+      padding: 13px 17px;
+      margin: 14px 0 18px;
+      font-size: 14.5px;
+    }
+
+    .pitfall strong.box-title {
+      color: var(--amber);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .warn-box {
+      background: var(--rose-soft);
+      border: 1px solid #fecdd3;
+      border-left: 4px solid var(--rose);
+      border-radius: 0 10px 10px 0;
+      padding: 13px 17px;
+      margin: 14px 0 18px;
+      font-size: 14.5px;
+    }
+
+    .warn-box strong.box-title {
+      color: var(--rose);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .takeaway {
+      background: var(--teal-soft);
+      border: 1px solid #99f6e4;
+      border-left: 4px solid var(--teal);
+      border-radius: 0 10px 10px 0;
+      padding: 14px 18px;
+      margin: 16px 0;
+    }
+
+    .takeaway strong.box-title {
+      color: var(--teal);
+      display: block;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    .example-box {
+      background: #fafafa;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 18px 0;
+    }
+
+    .example-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .example-badge {
+      background: #0f172a;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+
+    .example-title {
+      font-weight: 700;
+      font-size: 15.5px;
+      color: var(--ink);
+    }
+
+    .fig-wrap {
+      margin: 16px 0;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .fig-wrap img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .fig-wrap img.sm { max-height: 230px; }
+    .fig-wrap img.md { max-height: 300px; }
+    .fig-wrap img.lg { max-height: 380px; }
+
+    .fig-caption {
+      margin-top: 9px;
+      font-size: 13px;
+      color: var(--ink-light);
+    }
+
+    .formula-block {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin: 12px 0;
+      overflow-x: auto;
+    }
+
+    .katex-display {
+      margin: 0.6em 0 !important;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 18px;
+      align-items: center;
+    }
+
+    .two-col-eq {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .mini-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      min-width: 0;
+    }
+
+    .mini-card h4 {
+      margin-top: 0;
+      font-size: 15px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    tr:nth-child(even) td {
+      background: #fafbfd;
+    }
+
+    /* Interactive Sandbox Styles */
+    .lab-box {
+      background: linear-gradient(180deg, #f8faff 0%, #ffffff 100%);
+      border: 1.5px solid #c7d2fe;
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin: 20px 0;
+    }
+
+    .lab-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .lab-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lab-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+
+    .slider-row label {
+      font-weight: 600;
+      font-size: 14.5px;
+      color: var(--ink);
+      min-width: 165px;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      min-width: 180px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .val-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 10px;
+      border-radius: 7px;
+      min-width: 82px;
+      text-align: center;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .stat-pill {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      text-align: center;
+    }
+
+    .stat-name {
+      font-size: 12px;
+      color: var(--ink-light);
+      margin-bottom: 3px;
+    }
+
+    .stat-val {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .state-sat { color: #0f766e; background: #f0fdfa; border-color: #99f6e4; }
+    .state-tri { color: #b45309; background: #fffbeb; border-color: #fde68a; }
+    .state-off { color: #be123c; background: #fff1f2; border-color: #fecdd3; }
+
+    .lab-comment {
+      background: #eef2ff;
+      border-radius: 9px;
+      padding: 11px 14px;
+      font-size: 14px;
+      color: #1e1b4b;
+      margin-top: 10px;
+    }
+
+    .svg-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .svg-box svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* Quiz / Self-check details */
+    details.quiz {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin: 12px 0;
+    }
+
+    details.quiz summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--primary-dark);
+      list-style: none;
+      display: block;
+      position: relative;
+      padding-left: 18px;
+      line-height: 1.65;
+    }
+
+    details.quiz summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.quiz summary::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--primary);
+      font-size: 14px;
+      transition: transform 0.15s ease;
+    }
+
+    details.quiz[open] summary::before {
+      transform: rotate(90deg);
+    }
+
+    .quiz-ans {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 14.5px;
+      color: #1e293b;
+    }
+
+    .step-list {
+      counter-reset: stepc;
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .step-list li {
+      position: relative;
+      padding-left: 34px;
+      margin-bottom: 10px;
+    }
+
+    .step-list li::before {
+      counter-increment: stepc;
+      content: counter(stepc);
+      position: absolute;
+      left: 0;
+      top: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .footer-nav a {
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .footer-nav a:hover { text-decoration: underline; }
+
+    @media (max-width: 840px) {
+      .roadmap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col, .two-col-eq { grid-template-columns: 1fr; }
+      .card { padding: 20px 18px; }
+      .hero { padding: 24px 20px; }
+      .hero h1 { font-size: 22px; }
+    }
+
+    @media (max-width: 520px) {
+      .roadmap { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .topbar, .print-btn, .slider-row { display: none !important; }
+      body { background: #fff; font-size: 13px; }
+      .card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span>← 目录</span>
+        <span class="brand-badge">第五章精讲</span>
+        <span>共源共栅与有源电流镜</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#lec1">① 屏蔽与镜像</a>
+        <a href="#lec2">② 余度与例5.4</a>
+        <a href="#lec3">③ 低压共源共栅</a>
+        <a href="#lec4">④ 有源电流镜</a>
+        <a href="#lec5">⑤ 5.3.1大信号</a>
+        <a class="hw-link" href="第五章作业解答.html">配套作业 →</a>
+        <button class="print-btn" onclick="window.print()">打印 / PDF</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO -->
+    <section class="hero">
+      <h1>第五章 保姆级精讲：共源共栅电流镜 → 有源电流镜大信号</h1>
+      <p>对照 Razavi《模拟 CMOS 集成电路设计》（第一版）第 116–125 页（§5.2 至 §5.3.1）逐图逐式拆解，从“为什么要这样改电路”出发，把屏蔽效应、电压余度、低压共源共栅、差动转单端与五管 OTA 大信号一次讲透。</p>
+      <div class="hero-meta">
+        <span class="hero-pill">范围：§5.2 共源共栅电流镜 ～ §5.3.1 大信号分析</span>
+        <span class="hero-pill">原书插图：图 5.9 ～ 图 5.22 全收录</span>
+        <span class="hero-pill">例题精讲：例 5.3 · 例 5.4 · 例 5.5</span>
+        <span class="hero-pill">含 2 个互动实验 + 随堂自测</span>
+      </div>
+    </section>
+
+    <!-- ROADMAP -->
+    <nav class="roadmap" aria-label="学习路线">
+      <a class="road-step" href="#lec1">
+        <span class="road-num">第一讲 · §5.2 上</span>
+        <div class="road-title">屏蔽效应与基本共源共栅镜</div>
+        <div class="road-desc">为什么简单镜不准？如何用 $M_0, M_3$ 实现 $V_X=V_Y$（含例 5.3）</div>
+      </a>
+      <a class="road-step" href="#lec2">
+        <span class="road-num">第二讲 · §5.2 中</span>
+        <div class="road-title">电压余度浪费与例 5.4</div>
+        <div class="road-desc">为什么白丢一个 $V_{TH}$？$V_X$ 下降时谁先进入线性区？</div>
+      </a>
+      <a class="road-step" href="#lec3">
+        <span class="road-num">第三讲 · §5.2 下</span>
+        <div class="road-title">低压共源共栅电流镜</div>
+        <div class="road-desc">精度与摆幅全都要：$V_b$ 合法窗口与 3 种偏置产生电路</div>
+      </a>
+      <a class="road-step" href="#lec4">
+        <span class="road-num">第四讲 · §5.3 引</span>
+        <div class="road-title">从无源偏置到有源电流镜</div>
+        <div class="road-desc">图 5.17 两种方法算增益，为什么要用 $M_3, M_4$ 救回另一半电流</div>
+      </a>
+      <a class="road-step" href="#lec5">
+        <span class="road-num">第五讲 · §5.3.1</span>
+        <div class="road-title">有源电流镜大信号分析</div>
+        <div class="road-desc">五管 OTA 的 S 曲线、平衡点反证法、摆幅矛盾与例 5.5</div>
+      </a>
+    </nav>
+
+    <!-- ==================== LECTURE 1 ==================== -->
+    <article class="card" id="lec1">
+      <div class="lec-header">
+        <h2 class="lec-title"><span class="lec-num">第一讲</span> 为什么要加共源共栅？——沟道长度调制、屏蔽与精确复制</h2>
+        <span class="lec-tag">教材 §5.2（P116–118）· 图 5.9 · 例 5.3</span>
+      </div>
+
+      <div class="teacher-say">
+        <span class="teacher-label">老师开场白</span>
+        5.1 节学的“基本电流镜”（两只管子 $M_1, M_2$ 栅极相连），如果忽略沟道长度调制（$\lambda = 0$），输出电流只看宽长比 $I_{\text{out}} = \frac{(W/L)_2}{(W/L)_1} I_{\text{REF}}$，看起来很完美。但一到真实工艺里（尤其是短沟道器件），$\lambda \neq 0$ 会立刻把“精确复制”打回原形。整个 5.2 节，就是围绕<strong>“修好这个误差 → 发现新问题（余度不够）→ 再修好余度”</strong>这条主线推进的。
+      </div>
+
+      <h3>1. 痛点：基本电流镜为什么会“照歪”？</h3>
+      <p>计入沟道长度调制后，基本电流镜（图 5.5(b)）两只管子的漏极电流为（教材式 5.5–5.7）：</p>
+      <div class="formula-block">
+        $$I_{D1} = \frac{1}{2}\mu_n C_{ox}\left(\frac{W}{L}\right)_1 (V_{GS} - V_{TH})^2 (1 + \lambda V_{DS1}), \qquad I_{D2} = \frac{1}{2}\mu_n C_{ox}\left(\frac{W}{L}\right)_2 (V_{GS} - V_{TH})^2 (1 + \lambda V_{DS2})$$
+        $$\Longrightarrow \qquad \frac{I_{D2}}{I_{D1}} = \frac{(W/L)_2}{(W/L)_1}\cdot \frac{1 + \lambda V_{DS2}}{1 + \lambda V_{DS1}} \tag{5.7}$$
+      </div>
+      <p>注意看右边的误差因子 $\dfrac{1 + \lambda V_{DS2}}{1 + \lambda V_{DS1}}$：</p>
+      <ul>
+        <li>左侧 $M_1$ 是二极管连接，所以 $V_{DS1} = V_{GS1}$ 被锁死在 $V_X$；</li>
+        <li>但右侧 $M_2$ 的漏极接的是外部负载（比如差动对的尾节点 $P$），$V_{DS2} = V_P$ <strong>不受你控制</strong>，会随着电路工作点或输出信号剧烈摆动！</li>
+        <li>只要 $V_{DS2} \neq V_{DS1}$，电流镜就会出现显著误差；而且 $V_P$ 一动，$I_{D2}$ 就跟着飘（也就是输出阻抗太低，只有 $r_{o2}$）。</li>
+      </ul>
+
+      <h3>2. 怎么救？两步进化出“共源共栅电流镜”（图 5.9）</h3>
+      <div class="fig-wrap">
+        <img src="images/ch5_lec_图5.9.png" alt="图 5.9 共源共栅电流源与电流镜" class="md" />
+        <div class="fig-caption">原书图 5.9：(a) 共源共栅电流源；(b) 用 $M_0$ 产生所需偏置电压 $V_N = V_{GS0} + V_X$；(c) 完整的共源共栅电流镜</div>
+      </div>
+
+      <ol class="step-list">
+        <li>
+          <strong>第一步：在 $M_2$ 上面叠一只共栅管 $M_3$（图 5.9(a)）</strong><br />
+          把外部会乱动的电压 $V_P$ 挡在 $M_3$ 漏极，让底部 $M_2$ 的漏极变成内部节点 $Y$。只要 $M_3$ 保持在饱和区、栅压 $V_b$ 固定，从节点 $Y$ 列小信号 KCL 可得：
+          $$\Delta V_Y \approx \frac{\Delta V_P}{(g_{m3} + g_{mb3})r_{o3}}$$
+          $V_P$ 的波动在传到 $Y$ 点之前，被 $M_3$ 的本征增益衰减了几十到上百倍——这就是刚才你问过的<strong>屏蔽效应</strong>！此时 $V_Y$ 几乎纹丝不动。
+        </li>
+        <li>
+          <strong>第二步：怎样精确产生 $V_b$，让 $V_Y$ 刚好等于 $V_X$？（图 5.9(b) → (c)）</strong><br />
+          光“不动”还不够，想让式 (5.7) 里 $\frac{1+\lambda V_{DS2}}{1+\lambda V_{DS1}} = 1$，必须强制 $V_Y = V_X$！<br />
+          反推一下：因为 $V_Y = V_b - V_{GS3}$，要让 $V_Y = V_X$，我们需要的栅压正好是：
+          $$V_b = V_{GS3} + V_X$$
+          怎么凭空造出“$V_X$ 再往上抬一个 $V_{GS}$”的电压？答案太自然了——<strong>在 $M_1$ 上面再串联一只二极管连接的 $M_0$（图 5.9(b)）！</strong>此时顶部节点 $N$ 的电位天然就是 $V_N = V_{GS0} + V_X$。把 $N$ 点连到 $M_3$ 的栅极（图 5.9(c)），列一圈 KVL：
+          $$V_N = V_{GS0} + V_X = V_{GS3} + V_Y$$
+          只要按同比例选取尺寸：
+          $$\frac{(W/L)_3}{(W/L)_0} = \frac{(W/L)_2}{(W/L)_1}$$
+          两边的电流密度 $I_D/(W/L)$ 完全相等 $\Longrightarrow$ $V_{GS0} = V_{GS3}$ $\Longrightarrow$ <strong>$V_X = V_Y$ 精确成立！</strong>
+        </li>
+      </ol>
+
+      <div class="intuition">
+        <strong class="box-title">老师划两个必考细节（别跳过教材里的“注意”！）</strong>
+        <ul>
+          <li><strong>细节 1：为什么 $M_0$ 和 $M_3$ 存在衬偏效应（体效应），$V_X = V_Y$ 竟然还是严格成立？</strong><br />
+          因为假设 $V_X = V_Y$ 时，$M_0$ 的源极电位（$V_X$）和 $M_3$ 的源极电位（$V_Y$）完全相等！既然 $V_{SB0} = V_{SB3}$，两只管子阈值电压的增量完全一模一样（$V_{TH0} = V_{TH3}$），所以体效应完美抵消，$V_{GS0} = V_{GS3}$ 依然成立！</li>
+          <li><strong>细节 2：栅长 $L$ 怎么选？</strong><br />
+          $L_1$ 必须等于 $L_2$（保证镜像比例不受边缘扩散 $L_D$ 与短沟道效应破坏），但上管 $M_3$ 的栅长 $L_3$ <strong>不必等于</strong> $L_1, L_2$（实际常和 $L_0$ 取相等以保证 $V_{GS0}=V_{GS3}$）。</li>
+        </ul>
+      </div>
+
+      <!-- Example 5.3 -->
+      <div class="example-box">
+        <div class="example-head">
+          <span class="example-badge">例 5.3 精讲</span>
+          <span class="example-title">共源共栅电流镜的最大参考电流 $I_{\text{REF,max}}$（图 5.10）</span>
+        </div>
+        <div class="two-col">
+          <div>
+            <p><strong>题目</strong>：在图 5.10(a) 中，画出 $V_X, V_Y$ 随 $I_{\text{REF}}$ 变化的草图。如果 $I_{\text{REF}}$ 由实际电流源实现、两端至少需要 $0.5\text{ V}$ 压降，求 $I_{\text{REF}}$ 的最大值。</p>
+            <p><strong>一步步拆解</strong>：</p>
+            <ol>
+              <li>因为左右两支路成比例，所以 $V_Y = V_X = V_{GS1} = V_{TH1} + \sqrt{\dfrac{2 I_{\text{REF}}}{\mu_n C_{ox}(W/L)_1}}$。因此随着 $I_{\text{REF}}$ 从 $0$ 增大，$V_X, V_Y$ 从纵轴 $V_{TH1}$ 起步，按<strong>平方根规律</strong>（上凸曲线）单调上升（图 5.10(b)）。</li>
+              <li>电流源 $I_{\text{REF}}$ 下端接在 $N$ 点，其两端压降为 $V_{DD} - V_N$。而 $N$ 点下方叠着两个栅源压降：
+                $$V_N = V_{GS0} + V_{GS1} = \sqrt{\frac{2 I_{\text{REF}}}{\mu_n C_{ox}}}\left[\sqrt{\left(\frac{L}{W}\right)_0} + \sqrt{\left(\frac{L}{W}\right)_1}\right] + V_{TH0} + V_{TH1}$$
+              </li>
+              <li>令 $V_{DD} - V_N = 0.5\text{ V}$，移项平方立刻解出上限（式 5.11）：
+                $$I_{\text{REF,max}} = \frac{\mu_n C_{ox}}{2}\cdot\frac{(V_{DD} - 0.5\text{ V} - V_{TH0} - V_{TH1})^2}{\left(\sqrt{(L/W)_0} + \sqrt{(L/W)_1}\right)^2}$$
+              </li>
+            </ol>
+            <p style="font-size:14px; color:var(--ink-muted);"><strong>老师点睛</strong>：注意分子里一口气减掉了<strong>两个阈值电压</strong>（$V_{TH0} + V_{TH1}$）！这已经隐隐暴露出图 5.9(c) 在低电源电压下的致命软肋——下一讲马上揭晓！</p>
+          </div>
+          <div class="fig-wrap" style="margin:0;">
+            <img src="images/ch5_lec_图5.10.png" alt="图 5.10 例 5.3" class="sm" />
+            <div class="fig-caption">原书图 5.10（例 5.3）</div>
+          </div>
+        </div>
+      </div>
+
+      <details class="quiz">
+        <summary>随堂小测 1：如果图 5.9(c) 里把 $(W/L)_2/(W/L)_1 = 4$，那么 $(W/L)_3/(W/L)_0$ 应该设为多少才能继续保证 $V_X = V_Y$？</summary>
+        <div class="quiz-ans">
+          <strong>答案</strong>：也必须设为 <strong>$4$</strong>！因为右侧支路电流是左侧的 $4$ 倍（$I_{D3} = I_{D2} = 4 I_{\text{REF}}$），只有 $(W/L)_3 = 4(W/L)_0$，才能让 $M_3$ 和 $M_0$ 的过驱动电压相等，从而 $V_{GS3} = V_{GS0}$，最终锁住 $V_Y = V_X$。
+        </div>
+      </details>
+    </article>
+
+    <!-- ==================== LECTURE 2 ==================== -->
+    <article class="card" id="lec2">
+      <div class="lec-header">
+        <h2 class="lec-title"><span class="lec-num">第二讲</span> 电压余度的“浪费”与大信号扫描（图 5.11 &amp; 例 5.4）</h2>
+        <span class="lec-tag">教材 §5.2（P118–120）· 图 5.11 · 例 5.4 · 互动实验 ①</span>
+      </div>
+
+      <div class="teacher-say">
+        <span class="teacher-label">老师提醒：这一讲是期末考试超级高频考点！</span>
+        刚才我们造出了图 5.9(c)，精度超高、输出阻抗超高，看似完结撒花？拉扎维马上泼了一盆冷水：<strong>你多花了整整一个阈值电压 $V_{TH}$ 的冤枉钱！</strong> 先看懂这个“冤枉钱”花在哪，再用<strong>例 5.4</strong> 把共源共栅管掉进线性区的先后顺序彻底刻进脑子里。
+      </div>
+
+      <h3>1. 为什么说图 5.9(c) “白白浪费了一个 $V_{TH}$”？（图 5.11）</h3>
+      <div class="fig-wrap">
+        <img src="images/ch5_lec_图5.11.png" alt="图 5.11 最小余度与余度损耗对比" class="sm" />
+        <div class="fig-caption">原书图 5.11：(a) 压低 $V_b$ 可实现最小余度 $2V_{ov}$，但 $V_Y \neq V_X$ 导致 $I_{\text{out}} \neq I_{\text{REF}}$；(b) 图 5.9(c) 精度高，但多消耗了一个 $V_{TH}$</div>
+      </div>
+
+      <p>对比图 5.11(a) 和 (b) 两个支路中 $P$ 点所能允许的<strong>最低电压 $V_{P,\min}$</strong>（保证 $M_2, M_3$ 都在饱和区；假设所有管子相同、忽略体效应）：</p>
+      <div class="two-col-eq">
+        <div class="mini-card">
+          <h4>图 5.11(b)：标准共源共栅镜（图 5.9(c)）</h4>
+          <ul>
+            <li>上管 $M_3$ 栅压为 $V_N = V_{GS0} + V_{GS1}$；</li>
+            <li>要让 $M_3$ 保持饱和，必须有 $V_P \ge V_N - V_{TH}$：
+              $$\begin{aligned}
+              V_{P,\min} &= V_{GS0} + V_{GS1} - V_{TH} \\
+              &= (V_{GS0}-V_{TH}) + (V_{GS1}-V_{TH}) + V_{TH} \\
+              &= \mathbf{2V_{ov} + V_{TH}}
+              \end{aligned}$$
+            </li>
+            <li><strong>冤枉钱花在哪？</strong> 看下管 $M_2$：它其实只要 $V_{DS2} \ge V_{ov}$ 就能饱和，但为了迁就左边 $V_X = V_{GS1}$，硬是把 $V_{DS2}$ 抬到了 $V_{GS} = V_{ov} + V_{TH}$——多出来的那个 $V_{TH}$ 就是浪费！</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h4>图 5.11(a)：外部压低 $V_b$ 的共源共栅源</h4>
+          <ul>
+            <li>如果 $V_b$ 可以自由压低到 $V_b = V_{GS3} + V_{ov2} = 2V_{ov} + V_{TH}$；</li>
+            <li>那么下管 $M_2$ 刚好压在饱和边缘 $V_Y = V_{ov}$，上管 $M_3$ 只需要 $V_{DS3} \ge V_{ov}$，于是：
+              $$V_{P,\min} = \mathbf{2V_{ov}}$$
+            </li>
+            <li><strong>新麻烦来了</strong>：左边 $M_1$ 的漏压仍是 $V_X = V_{GS1} = V_{ov} + V_{TH}$，而右边 $V_Y = V_{ov}$，两者差了一个 $V_{TH}$，所以 $I_{\text{out}} \neq I_{\text{REF}}$，精度又丢了！</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pitfall">
+        <strong class="box-title">矛盾总结（记住这句话，下一讲立刻秒懂！）</strong>
+        精度要求 $V_{DS2} = V_{DS1}$，而最小余度要求 $V_{DS2} = V_{ov}$。图 5.11 里之所以鱼与熊掌不可兼得，是因为<strong>左侧参考管 $M_1$ 自己非要把 $V_{DS1}$ 撑在 $V_{GS1} = V_{ov} + V_{TH}$！</strong><br />
+        （剧透：那如果咱们也把左边 $M_1$ 的漏压压低到 $V_{ov}$ 呢？——这就是第三讲“低压共源共栅”的天才想法！）
+      </div>
+
+      <h3>2. 例 5.4 精讲：当输出电压 $V_X$ 不断下降，$M_3$ 和 $M_2$ 谁先进入线性区？</h3>
+      <div class="example-box">
+        <div class="example-head">
+          <span class="example-badge">例 5.4 精讲（必背反证法）</span>
+          <span class="example-title">共源共栅电流源的大信号扫描特性（图 5.12）</span>
+        </div>
+        <div class="fig-wrap">
+          <img src="images/ch5_lec_图5.12.png" alt="图 5.12 例 5.4" class="lg" />
+          <div class="fig-caption">原书图 5.12：(a) 测试电路；(b) 中间节点 $V_B$ 随 $V_X$ 变化；(c) 电流 $I_X$ 随 $V_X$ 变化</div>
+        </div>
+        <p><strong>核心问题</strong>：在图 5.12(a) 中（所有管子相同），$V_X$ 从一个很大的正值往下扫，哪只管子先进入线性区：$M_3$ 还是 $M_2$？</p>
+        <div class="intuition">
+          <strong class="box-title">三步反证法（逻辑如手术刀般精准）</strong>
+          <ol style="margin-bottom:0;">
+            <li><strong>先假设 $M_2$ 先进入线性区</strong>（此时 $M_3$ 仍处于饱和区）；</li>
+            <li>要让 $M_2$ 进入线性区，它的漏压 $V_B$ 必须下降；且因为 $V_{GS2} = V_A$ 恒定，$M_2$ 进入线性区后漏电流 $I_{D2}$ 必然<strong>下降</strong>；</li>
+            <li><strong>矛盾爆发！</strong> 一方面 $V_B$ 下降 $\Rightarrow$ $V_{GS3} = V_N - V_B$ <strong>上升</strong>；另一方面串联电流 $I_{D3} = I_{D2}$ 却在<strong>下降</strong>！对于一只还处在饱和区的 $M_3$ 来说，“$V_{GS3}$ 变大、电流 $I_{D3}$ 反而变小”是绝对不可能的！</li>
+          </ol>
+          <p style="margin:8px 0 0;"><strong>结论：必然是上管 $M_3$ 先进入线性区！</strong></p>
+        </div>
+        <p><strong>完整三阶段轨迹（对照图 5.12(b)(c)）</strong>：</p>
+        <ul>
+          <li><strong>阶段 ①：$V_X \ge V_N - V_{TH3}$</strong> — $M_3, M_2$ 全饱和，$I_X \approx I_{\text{REF}}$ 保持水平平台，$V_B \approx V_N - V_{GS3} = V_A$ 被牢牢钳位。</li>
+          <li><strong>阶段 ②：$V_A - V_{TH2} + V_{DS3} < V_X < V_N - V_{TH3}$</strong> — <strong>$M_3$ 率先进入线性区！</strong> 由于 $V_{DS3}$ 变小，线性区的 $M_3$ 为了维持同样大的电流，需要一个<strong>更大的 $V_{GS3}$</strong>，于是被迫把自己的源极 $V_B$ 往下拽（图 5.12(b) 斜向下掉）。$V_B$ 下降通过 $M_2$ 的沟道长度调制让 $I_X$ 出现<strong>轻微下滑</strong>；同时因 $M_3$ 进入线性区后 $g_{m3}$ 急剧退化，共源共栅的高输出阻抗在此拐点后<strong>迅速崩塌</strong>！</li>
+          <li><strong>阶段 ③：$V_B < V_A - V_{TH2}$（即 $V_X < V_A - V_{TH2} + V_{DS3}$）</strong> — <strong>$M_2$ 终于也进入线性区！</strong> 此时 $I_X$ 像断崖一样急剧跌向 $0$；当 $V_X = 0$ 时，$I_X = 0$，$M_2, M_3$ 均处于深线性区。</li>
+        </ul>
+      </div>
+
+      <!-- INTERACTIVE LAB 1 -->
+      <div class="lab-box" id="lab-cascode">
+        <div class="lab-head">
+          <span class="lab-title"><span class="lab-badge">互动实验 ①</span> 亲手拖动 $V_X$，看 $M_3$ 和 $M_2$ 谁先进入线性区（例 5.4 仿真）</span>
+          <span style="font-size:12.5px; color:var(--ink-light);">典型参数：$V_{TH}=0.7\text{ V},\ V_{ov}=0.3\text{ V},\ V_A=1.0\text{ V},\ V_N=2.0\text{ V}$</span>
+        </div>
+        <div class="slider-row">
+          <label for="vx-slider">输出端电压 $V_X$：</label>
+          <input id="vx-slider" type="range" min="0" max="2.4" step="0.02" value="1.80" />
+          <span class="val-readout" id="vx-val">1.80 V</span>
+        </div>
+        <div class="status-grid">
+          <div class="stat-pill" id="cas-m3"><div class="stat-name">上管 $M_3$ 状态</div><div class="stat-val">饱和区</div></div>
+          <div class="stat-pill" id="cas-m2"><div class="stat-name">下管 $M_2$ 状态</div><div class="stat-val">饱和区</div></div>
+          <div class="stat-pill"><div class="stat-name">中间节点 $V_B$</div><div class="stat-val" id="cas-vb">1.00 V</div></div>
+          <div class="stat-pill"><div class="stat-name">归一化电流 $I_X/I_{\text{REF}}$</div><div class="stat-val" id="cas-ix">1.00</div></div>
+          <div class="stat-pill" id="cas-rout"><div class="stat-name">输出阻抗 $R_{\text{out}}$</div><div class="stat-val">极高 ($\sim g_m r_o^2$)</div></div>
+        </div>
+        <div class="svg-box">
+          <svg id="cascode-svg" viewBox="0 0 760 235" width="760" height="235" aria-label="例5.4 交互曲线图">
+            <!-- Left plot: VB vs VX -->
+            <g transform="translate(55, 22)">
+              <text x="140" y="-6" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">中间节点电位 V_B 随 V_X 变化</text>
+              <!-- Axes -->
+              <line x1="0" y1="165" x2="290" y2="165" stroke="#334155" stroke-width="1.6"/>
+              <line x1="0" y1="165" x2="0" y2="10" stroke="#334155" stroke-width="1.6"/>
+              <!-- Region shading -->
+              <rect x="0" y="12" width="54" height="153" fill="#fff1f2" opacity="0.7"/>
+              <rect x="54" y="12" width="98" height="153" fill="#fffbeb" opacity="0.8"/>
+              <rect x="152" y="12" width="130" height="153" fill="#f0fdfa" opacity="0.65"/>
+              <!-- Key vertical guides -->
+              <line x1="152" y1="12" x2="152" y2="165" stroke="#d97706" stroke-dasharray="4 3" stroke-width="1.2"/>
+              <line x1="54" y1="12" x2="54" y2="165" stroke="#be123c" stroke-dasharray="4 3" stroke-width="1.2"/>
+              <line x1="0" y1="50" x2="282" y2="50" stroke="#94a3b8" stroke-dasharray="3 3" stroke-width="1"/>
+              <text x="-6" y="54" text-anchor="end" font-size="11" fill="#475569">1.0V</text>
+              <text x="-6" y="131" text-anchor="end" font-size="11" fill="#be123c">0.3V</text>
+              <text x="152" y="180" text-anchor="middle" font-size="11" fill="#b45309">1.3V (V_N-V_TH3)</text>
+              <text x="54" y="194" text-anchor="middle" font-size="10.5" fill="#be123c">0.46V</text>
+              <text x="288" y="180" text-anchor="end" font-size="11.5" font-weight="600" fill="#334155">V_X</text>
+              <!-- Curve VB(VX) -->
+              <path id="vb-path" fill="none" stroke="#4338ca" stroke-width="2.8" stroke-linecap="round"/>
+              <!-- Live cursor -->
+              <line id="vb-cursor-x" x1="210" y1="12" x2="210" y2="165" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3 2"/>
+              <circle id="vb-dot" cx="210" cy="50" r="5.5" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+            </g>
+
+            <!-- Right plot: IX vs VX -->
+            <g transform="translate(425, 22)">
+              <text x="140" y="-6" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">归一化输出电流 I_X / I_REF 随 V_X 变化</text>
+              <line x1="0" y1="165" x2="290" y2="165" stroke="#334155" stroke-width="1.6"/>
+              <line x1="0" y1="165" x2="0" y2="10" stroke="#334155" stroke-width="1.6"/>
+              <rect x="0" y="12" width="54" height="153" fill="#fff1f2" opacity="0.7"/>
+              <rect x="54" y="12" width="98" height="153" fill="#fffbeb" opacity="0.8"/>
+              <rect x="152" y="12" width="130" height="153" fill="#f0fdfa" opacity="0.65"/>
+              <line x1="152" y1="12" x2="152" y2="165" stroke="#d97706" stroke-dasharray="4 3" stroke-width="1.2"/>
+              <line x1="54" y1="12" x2="54" y2="165" stroke="#be123c" stroke-dasharray="4 3" stroke-width="1.2"/>
+              <line x1="0" y1="42" x2="282" y2="42" stroke="#94a3b8" stroke-dasharray="3 3" stroke-width="1"/>
+              <text x="-6" y="46" text-anchor="end" font-size="11" fill="#475569">I_REF</text>
+              <text x="152" y="180" text-anchor="middle" font-size="11" fill="#b45309">1.3V (M3入线性)</text>
+              <text x="54" y="194" text-anchor="middle" font-size="10.5" fill="#be123c">M2入线性</text>
+              <text x="288" y="180" text-anchor="end" font-size="11.5" font-weight="600" fill="#334155">V_X</text>
+              <path id="ix-path" fill="none" stroke="#0f766e" stroke-width="2.8" stroke-linecap="round"/>
+              <line id="ix-cursor-x" x1="210" y1="12" x2="210" y2="165" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3 2"/>
+              <circle id="ix-dot" cx="210" cy="42" r="5.5" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+            </g>
+          </svg>
+        </div>
+        <div class="lab-comment" id="cas-comment"></div>
+      </div>
+
+      <details class="quiz">
+        <summary>随堂小测 2：在图 5.12 中，当 $V_X$ 刚降到 $V_N - V_{TH3}$ 以下但 $M_2$ 还没进入线性区时，$I_X$ 下降不多，为什么我们还是认为共源共栅电流镜已经“失效”了？</summary>
+        <div class="quiz-ans">
+          <strong>答案</strong>：因为我们花代价叠一只 $M_3$，核心目的之一是获得<strong>超高输出阻抗 $R_{\text{out}} \approx g_{m3} r_{o3} r_{o2}$</strong> 和屏蔽作用。$M_3$ 一旦进入线性区，它的 $g_{m3}$ 和 $r_{o3}$ 会断崖式下跌，导致输出阻抗迅速退化回单管水平，共源共栅的屏蔽优势立刻瓦解！
+        </div>
+      </details>
+    </article>
+
+    <!-- ==================== LECTURE 3 ==================== -->
+    <article class="card" id="lec3">
+      <div class="lec-header">
+        <h2 class="lec-title"><span class="lec-num">第三讲</span> 精度与余度全都要——低压共源共栅电流镜</h2>
+        <span class="lec-tag">教材 §5.2（P120–121）· 图 5.13 · 图 5.14 · 图 5.15</span>
+      </div>
+
+      <div class="teacher-say">
+        <span class="teacher-label">老师点评：模拟电路设计最迷人的一幕来了！</span>
+        第二讲留下的难题是：图 5.9(c) 精度好但浪费一个 $V_{TH}$，图 5.11(a) 余度小但 $V_{DS1} \neq V_{DS2}$。如何<strong>同时满足 $V_{DS1} = V_{DS3} = V_{ov}$</strong>？看拉扎维只改了一根线，就把问题彻底解决！
+      </div>
+
+      <h3>1. 关键改线：从图 5.9(c) 到低压共源共栅（图 5.13）</h3>
+      <div class="fig-wrap">
+        <img src="images/ch5_lec_图5.13.png" alt="图 5.13 低压共源共栅电流镜" class="md" />
+        <div class="fig-caption">原书图 5.13：(a) 把左侧也改成输入输出短接的共源共栅级；(b) 完整的低压共源共栅电流镜（注意编号变为 $M_1, M_2, M_3, M_4$）</div>
+      </div>
+
+      <p>仔细看图 5.13(a) 左侧支路发生了什么神来之笔：</p>
+      <ul>
+        <li>以前 $M_1$ 栅极直接接在自己漏极 $A$ 点，所以 $V_A$ 只能等于 $V_{GS1}$（多了一个 $V_{TH1}$）；</li>
+        <li>现在把 $M_1$ 栅极接到<strong>上方 $M_2$ 的漏极 $X$ 点</strong>！于是 $V_X = V_{GS1}$，而 $M_1$ 的漏极 $A$ 点电位不再被 $V_{GS1}$ 绑架，而是由 $M_2$ 的外部偏置 $V_b$ 控制：$V_A = V_b - V_{GS2}$！</li>
+      </ul>
+
+      <h3>2. 推导 $V_b$ 的精确合法窗口（式 5.14）</h3>
+      <p>要让图 5.13(a) 中的 $M_1$ 和 $M_2$ <strong>同时工作在饱和区</strong>，只需写两个最基本的饱和条件：</p>
+      <div class="formula-block">
+        $$\text{保 } M_2 \text{ 饱和：} V_b - V_{TH2} \le V_X \ (= V_{GS1}) \quad \Longrightarrow \quad V_b \le V_{GS1} + V_{TH2}$$
+        $$\text{保 } M_1 \text{ 饱和：} V_{GS1} - V_{TH1} \le V_A \ (= V_b - V_{GS2}) \quad \Longrightarrow \quad V_b \ge V_{GS2} + (V_{GS1} - V_{TH1})$$
+        $$\Longrightarrow \qquad \boxed{\, V_{GS2} + (V_{GS1} - V_{TH1}) \;\le\; V_b \;\le\; V_{GS1} + V_{TH2} \,} \tag{5.14}$$
+      </div>
+
+      <div class="takeaway">
+        <strong class="box-title">从式 (5.14) 立刻读出两个超重要设计结论！</strong>
+        <ol style="margin-bottom:0;">
+          <li><strong>有解前提（下界 $\le$ 上界）</strong>：$V_{GS2} + V_{GS1} - V_{TH1} \le V_{GS1} + V_{TH2} \;\Longleftrightarrow\; \mathbf{V_{GS2} - V_{TH2} \le V_{TH1}}$。也就是说，必须适当加大 $M_2$ 的宽长比，保证 $M_2$ 的过驱动电压不超过 $V_{TH1}$！</li>
+          <li><strong>最佳取值（取下界）</strong>：若选 $V_b = V_{GS2} + (V_{GS1} - V_{TH1}) = V_{GS4} + (V_{GS3} - V_{TH3})$，则在图 5.13(b) 中：
+            <ul>
+              <li>$V_A = V_B = V_{ov1} = V_{ov3}$（<strong>左右下管漏压完全相等 → 镜像精确！</strong>）</li>
+              <li>右侧输出最低电压 $V_{\text{out,min}} = V_b - V_{TH4} = (V_{GS4}-V_{TH4}) + (V_{GS3}-V_{TH3}) = \mathbf{V_{ov4} + V_{ov3}}$（<strong>只占两个过驱动电压 → 余度达到理论极限！</strong>）</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+
+      <h3>3. 工程落地：怎么实际造出这个 $V_b$？（图 5.14 &amp; 图 5.15）</h3>
+      <p>目标值：$V_b \ge V_{GS2} + (V_{GS1} - V_{TH1})$（约等于“一个 $V_{GS}$ 再加一个 $V_{ov}$”）。教材给出了三种经典偏置方案：</p>
+
+      <div class="two-col">
+        <div class="fig-wrap" style="margin:0;">
+          <img src="images/ch5_lec_图5.14.png" alt="图 5.14 产生 Vb 的两种电路" class="sm" />
+          <div class="fig-caption">原书图 5.14：(a) 用 $M_6 + R_b$ 减压产生 $V_{ov}$；(b) 用超大 $W/L$ 二极管管 $M_7$ 代替电阻</div>
+        </div>
+        <div class="fig-wrap" style="margin:0;">
+          <img src="images/ch5_lec_图5.15.png" alt="图 5.15 源极跟随器电平移位" class="sm" />
+          <div class="fig-caption">原书图 5.15：源极跟随器 $M_S$ 向下移位 $V_{TH}$</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:18%;">电路方案</th>
+              <th style="width:36%;">核心原理（如何凑出 $V_b$）</th>
+              <th style="width:46%;">优点与隐藏缺陷（拉扎维点评）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>图 5.14(a)</strong><br />电阻 $R_b$ 偏置</td>
+              <td>$M_5$ 提供 $V_{GS5} \approx V_{GS2}$；上方 $M_6$ 栅漏之间串接电阻 $R_b$，使 $V_{DS6} = V_{GS6} - I_1 R_b \approx V_{ov1}$，叠加得 $V_b \approx V_{GS2} + V_{ov1}$。</td>
+              <td>思路直观，但：① $M_5$ 源极接地<strong>无体效应</strong>，而 $M_2$ 有体效应（$V_{TH5} \neq V_{TH2}$）；② $I_1 R_b$ 跨工艺角/温度波动不好精确控制，必须留安全余量。</td>
+            </tr>
+            <tr>
+              <td><strong>图 5.14(b)</strong><br />宽管 $M_7$ 偏置</td>
+              <td>把 $R_b$ 换成极宽的二极管管 $M_7$（$(W/L)_7$ 极大 $\Rightarrow V_{GS7} \approx V_{TH7}$），于是 $V_{DS6} \approx V_{GS6} - V_{TH7} = V_{ov6}$，最终 $V_b \approx V_{GS5} + V_{GS6} - V_{TH7}$。</td>
+              <td>省去了片上电阻、跟踪性更好；但<strong>衬偏效应失配依然存在</strong>（$M_5, M_6, M_7$ 与 $M_1, M_2$ 源极电位不同），工程中仍要留出几十到上百毫伏余地。</td>
+            </tr>
+            <tr>
+              <td><strong>图 5.15</strong><br />源随移位偏置</td>
+              <td>在标准共源共栅镜的 $N$ 点（$V_{GS1}+V_{GS0}$）后加一只低电流密度的源随管 $M_S$（$V_{GS,S} \approx V_{TH3}$），把栅压下移一个阈值电压到 $N'$，得 $V_B = V_{GS1} - V_{TH3}$（式 5.15–5.16）。</td>
+              <td><strong>教材明确点出两大硬伤</strong>：① 左侧 $V_A = V_{GS1}$ 而右侧 $V_B = V_{GS1}-V_{TH3}$，<strong>$V_{DS2} \neq V_{DS1}$ 又破坏了匹配精度</strong>；② 计入 $M_0, M_S, M_3$ 体效应后，$M_2$ 很容易被压进线性区！</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <details class="quiz">
+        <summary>随堂小测 3：如果图 5.13(b) 中不小心把 $V_b$ 选得太大（超过了 $V_{GS1} + V_{TH2}$），哪只管子会最先出问题？</summary>
+        <div class="quiz-ans">
+          <strong>答案</strong>：左侧上管 <strong>$M_2$ 会率先进入线性区</strong>！因为 $M_2$ 的漏极电位固定为 $V_X = V_{GS1}$，当 $V_b > V_{GS1} + V_{TH2}$ 时，满足 $V_{D2} < V_{G2} - V_{TH2}$，$M_2$ 退出饱和区。所以 $V_b$ 既不能太小（压死下管 $M_1$），也不能太大（压死左支路上管 $M_2$）。
+        </div>
+      </details>
+    </article>
+
+    <!-- ==================== LECTURE 4 ==================== -->
+    <article class="card" id="lec4">
+      <div class="lec-header">
+        <h2 class="lec-title"><span class="lec-num">第四讲</span> 从“干偏置”到“传信号”——有源电流镜的诞生</h2>
+        <span class="lec-tag">教材 §5.3 引言（P121–124）· 图 5.16 ～ 图 5.20 · 联动习题 5.7</span>
+      </div>
+
+      <div class="teacher-say">
+        <span class="teacher-label">老师划重点：全书最重要的运放核心模块（五管 OTA）就在这里诞生！</span>
+        前面 5.1 和 5.2 节里的电流镜一直在后台默默当直流偏置（“无源”只是说它不参与信号通路）。5.3 节画风一转：<strong>既然电流镜能复制直流电流，它当然也能复制交流小信号电流！</strong> 这一讲我们要看清拉扎维是如何一步步把“单端输出差动对”升级为“带有源电流镜的差动对”的。
+      </div>
+
+      <h3>1. 观念切换：电流镜也是信号处理器（图 5.16）</h3>
+      <div class="two-col">
+        <div>
+          <p>看图 5.16（PMOS 电流镜 $M_1, M_2$ 相同）：当输入电流 $I_{\text{in}}$ 增加一个小信号 $\Delta I$ 时，输出电流 $I_{\text{out}}$ 也会<strong>同方向</strong>增加 $\Delta I$（按图示向下箭头方向，没有反相）。</p>
+          <p>换句话说，PMOS 电流镜就像一面<strong>电流拐弯镜</strong>：你从左边往下拉走 $\Delta I$，它就能帮你把这股 $\Delta I$ 拐个弯，从右边往下灌给输出端！</p>
+        </div>
+        <div class="fig-wrap" style="margin:0;">
+          <img src="images/ch5_lec_图5.16.png" alt="图 5.16 处理信号的电流镜" class="sm" style="max-height:175px;" />
+          <div class="fig-caption">原书图 5.16：处理信号的电流镜</div>
+        </div>
+      </div>
+
+      <h3>2. 过渡电路：普通电流源负载的单端差动对（图 5.17–5.19）</h3>
+      <p>在引入有源电流镜之前，先看看如果把差动对改成<strong>单端输出</strong>、但上方只是普通恒流源负载 $M_4$（图 5.17(a)，注意 $M_1$ 漏极直接接 $V_{DD}$），它的增益是多少？</p>
+
+      <div class="warn-box">
+        <strong class="box-title">重要前提：为什么图 5.17(a) 不能用第四章的“半边等效电路”？</strong>
+        因为电路<strong>左右完全不对称</strong>（左边漏极接 $V_{DD}$ 电阻为 $0$，右边漏极接 $r_{o4}$ 电阻很大），而且输入只在左端加了单端 $V_{\text{in}}$，公共源极 $P$ 点<strong>不是交流虚地</strong>！所以拉扎维示范了两种非常漂亮的分析方法（正好也是 <a href="第五章作业解答.html#p5-7" style="color:var(--rose); font-weight:700;">习题 5.7</a> 的母题！）：
+      </div>
+
+      <div class="fig-wrap">
+        <img src="images/ch5_lec_图5.17.png" alt="图 5.17 带电流源负载的差动对" class="lg" />
+        <div class="fig-caption">原书图 5.17：(a) 单端输出差动对；(b) 输出短路求等效跨导 $G_m$；(c) 输入接地求输出电阻 $R_{\text{out}}$</div>
+      </div>
+
+      <div class="two-col-eq">
+        <div class="mini-card">
+          <h4>方法一：经典 $G_m \cdot R_{\text{out}}$ 法（图 5.17(b)(c)）</h4>
+          <ul>
+            <li><strong>求短路跨导 $G_m$</strong>（图 5.17(b)）：输出端交流接地后，左右两支路漏极都接交流地（恢复对称！），$V_{\text{in}}$ 在 $M_1, M_2$ 之间各分一半，故 $I_{\text{out}} = g_{m2}\frac{V_{\text{in}}}{2} = \frac{g_{m1}}{2}V_{\text{in}}$，即 $G_m = \dfrac{g_{m1}}{2}$。</li>
+            <li><strong>求输出电阻 $R_{\text{out}}$</strong>（图 5.17(c)）：$V_{\text{in}}$ 接地后，从 $M_2$ 源极向下看，$M_1$ 是栅极接地的二极管/源随阻抗 $\dfrac{1}{g_{m1}}$（忽略 $r_{o1}$）。套用源极负反馈公式：
+              $$\begin{aligned}
+              R_{\text{down}} &= (1 + g_{m2} r_{o2})\cdot \frac{1}{g_{m1}} + r_{o2} \\
+              &= 2r_{o2} + \frac{1}{g_{m1}} \approx 2r_{o2}
+              \end{aligned}$$
+              并联上方 $r_{o4}$ 得 $R_{\text{out}} \approx (2r_{o2}) \parallel r_{o4}$。</li>
+            <li><strong>相乘得增益（式 5.17）</strong>：
+              $$|A_v| = G_m R_{\text{out}} \approx \frac{g_{m1}}{2}\big[(2r_{o2}) \parallel r_{o4}\big]$$
+            </li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h4>方法二：两级级联法 $\dfrac{V_P}{V_{\text{in}}} \cdot \dfrac{V_{\text{out}}}{V_P}$（图 5.18 &amp; 5.19）</h4>
+          <div style="display:flex; gap:8px; justify-content:center; margin-bottom:8px; flex-wrap:wrap;">
+            <img src="images/ch5_lec_图5.18.png" alt="图 5.18" style="max-height:135px; border:1px solid var(--border); border-radius:6px; padding:4px; background:#fff;" />
+            <img src="images/ch5_lec_图5.19.png" alt="图 5.19" style="max-height:135px; border:1px solid var(--border); border-radius:6px; padding:4px; background:#fff;" />
+          </div>
+          <ul>
+            <li><strong>第一级（$M_1$ 源随器，图 5.18）</strong>：从 $M_2$ 源极向上看进去，因为漏极接了大电阻 $r_{o4}$，不能直接写 $1/g_{m2}$！由第三章共栅输入阻抗公式得 $R_{\text{eq}} = \dfrac{1}{g_{m2}}\left(1 + \dfrac{r_{o4}}{r_{o2}}\right)$，分压得：
+              $$\frac{V_P}{V_{\text{in}}} = \frac{R_{\text{eq}}}{R_{\text{eq}} + 1/g_{m1}} = \frac{1 + r_{o4}/r_{o2}}{2 + r_{o4}/r_{o2}} \tag{5.21}$$
+            </li>
+            <li><strong>第二级（$M_2$ 共栅级，图 5.19）</strong>：
+              $$\frac{V_{\text{out}}}{V_P} = \frac{1 + g_{m2} r_{o2}}{1 + r_{o2}/r_{o4}} \approx \frac{g_{m2} r_{o2}}{1 + r_{o2}/r_{o4}} \tag{5.23}$$
+            </li>
+            <li>两式相乘，分子分母的 $(1 + r_{o4}/r_{o2})$ 神奇消掉，精确复现 $|A_v| = \dfrac{g_{m2}}{2}[(2r_{o2}) \parallel r_{o4}]$（式 5.26）！</li>
+          </ul>
+        </div>
+      </div>
+
+      <p style="font-size:14.5px; color:var(--ink-muted);">
+        <strong>极值检验</strong>：当 $r_{o4} \to \infty$ 时，式 (5.21) 给出 $V_P/V_{\text{in}} \to 1$（$M_2$ 源极阻抗变无穷大，$M_1$ 变成空载源随器），同时式 (5.17) 给出 $A_v \to g_{m1} r_{o2}$；而通常 $r_{o4} \approx r_{o2}$ 时，$A_v$ 只有双端输出的一半左右！
+      </p>
+
+      <h3>3. 痛点突破：救回被“浪费”掉的 $M_1$ 电流！（图 5.20）</h3>
+      <div class="fig-wrap">
+        <img src="images/ch5_lec_图5.20.png" alt="图 5.20 有源电流镜原理与实现" class="md" />
+        <div class="fig-caption">原书图 5.20：(a) 想法——把左边 $M_1$ 浪费掉的信号电流折返到右侧输出端；(b) 用 PMOS 电流镜 $M_3, M_4$ 完美实现！</div>
+      </div>
+
+      <p>图 5.17(a) 最大的问题是什么？$M_1$ 产生的那一半小信号电流直接流进 $V_{DD}$ <strong>白白浪费了</strong>！</p>
+      <p>于是拉扎维在图 5.20(b) 把上面换成了 <strong>PMOS 有源电流镜 $M_3, M_4$</strong>，奇迹发生了：</p>
+      <ol>
+        <li>假设 $M_1$ 栅极电压微小升高 $\Delta V_{\text{in}}$；</li>
+        <li>差动对作用：左管电流 $I_{D1}$ <strong>增加 $+\Delta I$</strong>，右管电流 $I_{D2}$ <strong>减少 $-\Delta I$</strong>；</li>
+        <li>电流镜折返：$I_{D1}$ 流入 $M_3$，使 $|I_{D3}|$ 增加 $+\Delta I$，通过电流镜复制到右边，使 $|I_{D4}|$ 也<strong>增加 $+\Delta I$</strong>；</li>
+        <li><strong>输出端“双倍推挽”</strong>：上方 $M_4$ 拼命多灌入 $+\Delta I$，同时下方 $M_2$ 少抽走 $-\Delta I$——两股力量<strong>同向叠加</strong>，合力把 $V_{\text{out}}$ 狠狠往上推！跨导瞬间翻倍（从 $g_{m}/2$ 变成完整的 $g_m$），同时优雅地完成了<strong>差动输入 → 单端输出</strong>的转换！</li>
+      </ol>
+
+      <div class="pitfall">
+        <strong class="box-title">回应教材 P124 脚注①（初学者 100% 会卡壳的灵魂发问）</strong>
+        <strong>问</strong>：“老师不对呀！右支路 $M_4$ 和 $M_2$ 是串联的，KCL 明明要求任何时候 $|I_{D4}| = I_{D2}$，你怎么能说 $|I_{D4}|$ 上升的同时 $I_{D2}$ 下降呢？”<br />
+        <strong>答</strong>：说“$|I_{D4}|$ 上升、$I_{D2}$ 下降”，指的是<strong>假设 $V_{\text{out}}$ 暂时不动（或短路接地）时两只管子各自的电流趋势</strong>！正因为它们一个想多灌、一个想少抽，而 KCL 又绝对不允许电流凭空消失，这股 $2\Delta I$ 的“净灌入电流”只能给输出端节点电容充电，<strong>疯狂推高 $V_{\text{out}}$</strong>，直到 $V_{\text{out}}$ 升得足够高，靠沟道长度调制把 $|I_{D4}|$ 压低、把 $I_{D2}$ 抬高，重新逼回 $|I_{D4}| = I_{D2}$ 为止！——这正是高增益产生的物理本质！
+      </div>
+    </article>
+
+    <!-- ==================== LECTURE 5 ==================== -->
+    <article class="card" id="lec5">
+      <div class="lec-header">
+        <h2 class="lec-title"><span class="lec-num">第五讲</span> §5.3.1 有源电流镜差动对的大信号分析（图 5.21 &amp; 例 5.5）</h2>
+        <span class="lec-tag">教材 §5.3.1（P124–125）· 图 5.21 · 例 5.5 · 互动实验 ②</span>
+      </div>
+
+      <div class="teacher-say">
+        <span class="teacher-label">老师收官讲：吃透这一节，五管 OTA 的所有大信号直觉就全通了！</span>
+        §5.3.1 一共讲了<strong>四件事</strong>：① 扫描 $V_{\text{in1}}-V_{\text{in2}}$ 时五只管子的状态切换；② 输入共模电平与输出摆幅的矛盾；③ 平衡点 $V_{\text{out}} = V_F$ 的反证法与失配敏感度；④ 例 5.5 的电源 $V_{DD}$ 扫描。我们一件一件扒干净！
+      </div>
+
+      <h3>1. 扫描差动输入 $V_{\text{in1}} - V_{\text{in2}}$：S 型传输曲线（图 5.21）</h3>
+      <div class="fig-wrap">
+        <img src="images/ch5_lec_图5.21.png" alt="图 5.21 带有源电流镜差动对大信号分析" class="md" />
+        <div class="fig-caption">原书图 5.21：(a) 带实际尾电流源 $M_5$ 的有源电流镜差动对；(b) 大信号输出-输入传输特性</div>
+      </div>
+
+      <p>把理想尾电流源换成真实 NMOS 管 $M_5$，让 $V_{\text{in1}} - V_{\text{in2}}$ 从<strong>很负</strong>一路扫到<strong>很正</strong>：</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:20%;">输入区间</th>
+              <th style="width:45%;">五只晶体管的工作状态</th>
+              <th style="width:35%;">输出电压 $V_{\text{out}}$ 与关键细节</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>① $V_{\text{in1}} \ll V_{\text{in2}}$</strong><br />（极负差动）</td>
+              <td>$M_1$ 关断 $\Rightarrow$ 没有电流流过 $M_3$ $\Rightarrow$ <strong>$M_3, M_4$ 全部关断</strong>！此时右侧上方断路，下方 $M_2, M_5$ 无电流可拉，双双掉进<strong>深线性区</strong>（$I = 0$）。</td>
+              <td><strong>$V_{\text{out}} = 0$</strong><br /><span style="font-size:12.5px; color:var(--ink-light);">注（脚注③）：若 $V_{\text{in1}} > V_{THn}$ 没完全关死，$M_5$ 会从 $M_1$ 抽微小电流使 $V_{\text{out}}$ 略高于 $0$。</span></td>
+            </tr>
+            <tr>
+              <td><strong>② $V_{\text{in1}} \approx V_{\text{in2}}$</strong><br />（高增益过渡区）</td>
+              <td>$M_1$ 导通，$I_{D5}$ 分流到 $M_3$ 并开启 $M_4$；当 $|V_{\text{in1}}-V_{\text{in2}}|$ 很小时，<strong>$M_1, M_2, M_3, M_4, M_5$ 全部饱和</strong>！</td>
+              <td>$V_{\text{out}}$ 由 $|I_{D4}|$ 与 $I_{D2}$ 的差值驱动，斜率极陡，形成<strong>高增益区</strong>；在 $V_{\text{in1}}=V_{\text{in2}}$ 处精准经过 $V_{\text{out}} = V_F = V_{DD}-|V_{GS3}|$。</td>
+            </tr>
+            <tr>
+              <td><strong>③ $V_{\text{in1}} > V_{\text{in2}}$ 较大</strong><br />（过渡到饱和顶部）</td>
+              <td>$I_{D1}, |I_{D3}|, |I_{D4}|$ 增大而 $I_{D2}$ 减小，$V_{\text{out}}$ 被迅速顶高，<strong>$M_4$ 率先进入线性区</strong>。</td>
+              <td>曲线顶部开始弯曲趋平。<br /><strong style="color:var(--rose);">暗坑</strong>：若 $V_{\text{in1}} > V_F + V_{TH1}$，<strong>$M_1$ 也会进入线性区</strong>！</td>
+            </tr>
+            <tr>
+              <td><strong>④ $V_{\text{in1}} \gg V_{\text{in2}}$</strong><br />（极正差动）</td>
+              <td><strong>$M_2$ 完全关断</strong>，右侧无处泄流，$M_4$ 电流归零并工作在<strong>深线性区</strong>（相当于一脚接 $V_{DD}$ 的导通电阻）。</td>
+              <td><strong>$V_{\text{out}} = V_{DD}$</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- INTERACTIVE LAB 2 -->
+      <div class="lab-box" id="lab-ota">
+        <div class="lab-head">
+          <span class="lab-title"><span class="lab-badge">互动实验 ②</span> 拖动差动输入 $V_{\text{in1}} - V_{\text{in2}}$，实时观察五管工作区切换</span>
+          <span style="font-size:12.5px; color:var(--ink-light);">$V_{DD}=3.0\text{ V},\ V_{\text{in,CM}}=1.5\text{ V},\ V_{THn}=|V_{THp}|=0.7\text{ V},\ V_F\approx 2.0\text{ V}$</span>
+        </div>
+        <div class="slider-row">
+          <label for="vid-slider">差动输入 $V_{\text{in1}} - V_{\text{in2}}$：</label>
+          <input id="vid-slider" type="range" min="-1.0" max="1.0" step="0.02" value="0.00" />
+          <span class="val-readout" id="vid-val">0.00 V</span>
+        </div>
+        <div class="status-grid">
+          <div class="stat-pill" id="ota-m1"><div class="stat-name">$M_1$ (左输入)</div><div class="stat-val">饱和区</div></div>
+          <div class="stat-pill" id="ota-m2"><div class="stat-name">$M_2$ (右输入)</div><div class="stat-val">饱和区</div></div>
+          <div class="stat-pill" id="ota-m3"><div class="stat-name">$M_3$ (左镜管)</div><div class="stat-val">饱和区</div></div>
+          <div class="stat-pill" id="ota-m4"><div class="stat-name">$M_4$ (右镜管)</div><div class="stat-val">饱和区</div></div>
+          <div class="stat-pill" id="ota-m5"><div class="stat-name">$M_5$ (尾电流)</div><div class="stat-val">饱和区</div></div>
+          <div class="stat-pill"><div class="stat-name">输出 $V_{\text{out}}$</div><div class="stat-val" id="ota-vout">2.00 V</div></div>
+        </div>
+        <div class="svg-box">
+          <svg id="ota-svg" viewBox="0 0 680 220" width="680" height="220" aria-label="图5.21 大信号传输曲线互动图">
+            <g transform="translate(65, 20)">
+              <!-- Grid / shading -->
+              <rect x="0" y="10" width="160" height="155" fill="#fff1f2" opacity="0.55"/>
+              <rect x="160" y="10" width="230" height="155" fill="#f0fdfa" opacity="0.65"/>
+              <rect x="390" y="10" width="170" height="155" fill="#fffbeb" opacity="0.65"/>
+              <!-- Axes -->
+              <line x1="0" y1="165" x2="565" y2="165" stroke="#334155" stroke-width="1.6"/>
+              <line x1="280" y1="165" x2="280" y2="8" stroke="#334155" stroke-width="1.6"/>
+              <!-- Reference lines -->
+              <line x1="0" y1="18" x2="560" y2="18" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="1.1"/>
+              <line x1="0" y1="67" x2="560" y2="67" stroke="#4338ca" stroke-dasharray="3 3" stroke-width="1"/>
+              <text x="-8" y="22" text-anchor="end" font-size="11.5" fill="#334155">V_DD (3V)</text>
+              <text x="-8" y="71" text-anchor="end" font-size="11.5" fill="#4338ca">V_F (2V)</text>
+              <text x="-8" y="168" text-anchor="end" font-size="11.5" fill="#334155">0 V</text>
+              <text x="280" y="183" text-anchor="middle" font-size="11.5" fill="#334155">0</text>
+              <text x="0" y="183" text-anchor="middle" font-size="11" fill="#64748b">-1.0V</text>
+              <text x="560" y="183" text-anchor="middle" font-size="11" fill="#64748b">+1.0V</text>
+              <text x="280" y="198" text-anchor="middle" font-size="12" font-weight="600" fill="#1e293b">差动输入 V_in1 - V_in2</text>
+              <text x="80" y="34" text-anchor="middle" font-size="11" fill="#be123c">M1/M3/M4 关断</text>
+              <text x="222" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">高增益区 (全饱和)</text>
+              <text x="475" y="44" text-anchor="middle" font-size="11" fill="#b45309">M4 线性 → M2 关断</text>
+              <!-- S-curve -->
+              <path id="ota-path" fill="none" stroke="#4338ca" stroke-width="3" stroke-linecap="round"/>
+              <!-- Live cursor -->
+              <line id="ota-cursor-x" x1="280" y1="10" x2="280" y2="165" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3 2"/>
+              <circle id="ota-dot" cx="280" cy="67" r="6" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+            </g>
+          </svg>
+        </div>
+        <div class="lab-comment" id="ota-comment"></div>
+      </div>
+
+      <h3>2. 输入共模电平与输出摆幅的“直接矛盾”</h3>
+      <p>想让输出端 $V_{\text{out}}$ 尽量往下摆动，最大的拦路虎是 $M_2$ 的饱和条件：</p>
+      <div class="formula-block">
+        $$V_{\text{out}} \ge V_{\text{in,CM}} - V_{THn}$$
+      </div>
+      <ul>
+        <li>$V_{\text{in,CM}}$ 越高，输出下限就被顶得越高，输出摆幅越惨！</li>
+        <li>因此为了榨出最大输出摆幅，必须把输入共模电平压到<strong>允许的最低值</strong>：
+          $$V_{\text{in,CM,min}} = V_{GS1,2} + V_{DS5,\min}$$
+        </li>
+        <li><strong>缺点点评</strong>：这个电路的<strong>输出摆幅直接被输入共模电平绑架</strong>，在现代低压电路里是个很明显的短板。</li>
+      </ul>
+
+      <h3>3. 平衡点 $V_{\text{in1}} = V_{\text{in2}}$ 证明：为什么必有 $V_{\text{out}} = V_F$？</h3>
+      <p>当电路完全对称且 $V_{\text{in1}} = V_{\text{in2}}$ 时，输出静态直流电压一定精确等于 $V_F = V_{DD} - |V_{GS3}|$。教材用了一个极其漂亮的<strong>反证法</strong>：</p>
+      <div class="intuition">
+        <strong class="box-title">反证法证明 $V_{\text{out}} = V_F$（4 句话记住）</strong>
+        <ol style="margin-bottom:0;">
+          <li><strong>假设 $V_{\text{out}} < V_F$</strong>；</li>
+          <li>对底部两只对称 NMOS 管（$V_{GS1}=V_{GS2}$）：因为 $V_{D1} = V_F > V_{\text{out}} = V_{D2}$，由沟道长度调制得 <strong>$I_{D1} > I_{D2}$</strong>（即 $I_{D1} > \frac{I_{SS}}{2}$）；</li>
+          <li>对顶部两只对称 PMOS 管（$|V_{GS3}|=|V_{GS4}|$）：因为 $V_{\text{out}} < V_F$，所以 $M_4$ 的源漏压降 $V_{SD4} = V_{DD}-V_{\text{out}}$ <strong>大于</strong> $M_3$ 的 $V_{SD3} = V_{DD}-V_F$，由沟道长度调制得 <strong>$|I_{D4}| > |I_{D3}|$</strong>；</li>
+          <li><strong>矛盾！</strong> 左支路串联有 $|I_{D3}| = I_{D1}$，右支路串联有 $|I_{D4}| = I_{D2}$。第 2 步推出 $|I_{D3}| > |I_{D4}|$，与第 3 步的 $|I_{D4}| > |I_{D3}|$ 迎面相撞！同理可排除了 $V_{\text{out}} > V_F$，故必有 <strong>$V_{\text{out}} = V_F = V_{DD} - |V_{GS3}|$</strong>！</li>
+        </ol>
+      </div>
+
+      <div class="warn-box">
+        <strong class="box-title">为什么这种电路很少用于“开环”放大？</strong>
+        因为它增益极高（而且没有反馈锁住 $V_{\text{out}}$）：只要工艺上存在一丁点失配（比如 $M_2$ 的 $V_{TH}$ 哪怕比 $M_1$ 小几毫伏），即使 $V_{\text{in1}} = V_{\text{in2}}$，$I_{D2}$ 也会大于 $I_{D1}$，导致 $V_{\text{out}}$ 被猛地拉低甚至直接撞进线性区！（想亲手算一下 10 mV 失配到底有多致命？马上可以去看 <a href="第五章作业解答.html#p5-8" style="color:var(--rose); font-weight:700;">习题 5.8 详细解答</a>！）
+      </div>
+
+      <h3>4. 例 5.5 精讲：电源电压 $V_{DD}$ 从 $3\text{ V}$ 降到 $0\text{ V}$ 会发生什么？（图 5.22）</h3>
+      <div class="example-box">
+        <div class="example-head">
+          <span class="example-badge">例 5.5 精讲</span>
+          <span class="example-title">有源电流镜差动对的电源扫描特性（图 5.22）</span>
+        </div>
+        <div class="two-col">
+          <div>
+            <p><strong>条件</strong>：图 5.22(a) 电路完全对称，两输入端固定接 $+1.5\text{ V}$，$V_{DD}=3\text{ V}$ 时所有管子都饱和。画出 $V_{DD}$ 从 $3\text{ V}$ 降至 $0\text{ V}$ 时 $V_{\text{out}}$ 的草图。</p>
+            <p><strong>四个阶段逐段看穿</strong>：</p>
+            <ol>
+              <li><strong>刚从 $3\text{ V}$ 往下掉（全饱和）</strong>：由对称性，始终有 $V_{\text{out}} = V_F = V_{DD} - |V_{GS3}|$。因为尾电流 $I_{D5}$ 恒定，$|V_{GS3}|$ 基本不变，所以 $V_{\text{out}}$ 与 $V_F$ 跟着 $V_{DD}$ 以<strong>近似为 $1$ 的斜率</strong>直线下降！</li>
+              <li><strong>$V_F, V_{\text{out}} < 1.5\text{ V} - V_{THn}$ 时</strong>：<strong>$M_1, M_2$ 先进入线性区！</strong> <em>（精彩细节！）</em> 只要底下的尾电流源 $M_5$ 还处在饱和区，总电流 $I_{D5}$ 依然不变 $\Rightarrow$ $|V_{GS3}|$ 仍然不变 $\Rightarrow$ $V_{\text{out}}$ 下降斜率依然接近 $1$，但为了维持同样电流，进入线性区的 $M_1, M_2$ 只能拼命增大 $V_{GS1,2}$，把公共源极 $V_P$ 往下压！</li>
+              <li><strong>$V_P$ 被压到低于 $V_{DS5,\min}$</strong>：<strong>$M_5$ 被迫进入线性区！</strong> 此时全电路偏置电流 $I_{D5}$ 开始明显减小 $\Rightarrow$ $|V_{GS3}|$ 也跟着减小 $\Rightarrow$ $V_{\text{out}} = V_{DD} - |V_{GS3}|$ <strong>下降变缓</strong>（图 5.22(b) 底部出现微微上凹的弧度）！</li>
+              <li><strong>$V_{DD} < |V_{THp}|$</strong>：$M_3, M_4$ 彻底关断，上方无电流注入，<strong>$V_{\text{out}} = 0$</strong>。</li>
+            </ol>
+          </div>
+          <div class="fig-wrap" style="margin:0;">
+            <img src="images/ch5_lec_图5.22.png" alt="图 5.22 例 5.5" class="sm" />
+            <div class="fig-caption">原书图 5.22（例 5.5）</div>
+          </div>
+        </div>
+      </div>
+
+      <details class="quiz">
+        <summary>随堂小测 4：例 5.5 里为什么 $M_1, M_2$ 已经掉进线性区了，$V_{\text{out}} \sim V_{DD}$ 曲线却还没有立刻变缓，非要等到 $M_5$ 进入线性区才变缓？</summary>
+        <div class="quiz-ans">
+          <strong>答案</strong>：因为 $V_{\text{out}} = V_{DD} - |V_{GS3}|$ 的斜率取决于 <strong>$|V_{GS3}|$ 变不变</strong>，而 $|V_{GS3}|$ 只取决于流过 $M_3$ 的电流 $\frac{1}{2} I_{D5}$！当 $M_1, M_2$ 刚进线性区、$M_5$ 还饱和时，串联总电流仍由 $M_5$ 牢牢卡死不变，$|V_{GS3}|$ 几乎不变，所以斜率依然是 $1$。只有当 $V_P$ 被进一步拉低、把 $M_5$ 也拖进线性区之后，电流才真正下降，$|V_{GS3}|$ 才随之变小，导致 $V_{\text{out}}$ 下降变缓！
+        </div>
+      </details>
+
+      <!-- SUMMARY CHEATSHEET -->
+      <h3>本章（5.2 – 5.3.1）核心公式与拓扑速查表</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:20%;">知识点 / 电路</th>
+              <th style="width:42%;">最关键公式</th>
+              <th style="width:38%;">一句话核心直觉</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>共源共栅屏蔽<br />（图 5.9(a)）</td>
+              <td>$\Delta V_Y \approx \dfrac{\Delta V_P}{(g_{m3}+g_{mb3})r_{o3}}$</td>
+              <td>上管 $M_3$ 吃掉绝大部分 $V_P$ 变化，底部 $M_2$ 几乎无感。</td>
+            </tr>
+            <tr>
+              <td>标准共源共栅镜<br />（图 5.9(c) / 5.11(b)）</td>
+              <td>$V_X=V_Y$；$V_{P,\min} = 2V_{ov} + V_{TH}$</td>
+              <td>高精度（体效应也能抵消），但白白浪费 $1$ 个 $V_{TH}$ 余度。</td>
+            </tr>
+            <tr>
+              <td>大信号扫描顺序<br />（例 5.4 / 图 5.12）</td>
+              <td>$V_X < V_N - V_{TH3} \Rightarrow M_3$ 先线性</td>
+              <td>反证法秒杀：若 $M_2$ 先线性则 $V_{GS3}\uparrow$ 而 $I_{D3}\downarrow$，矛盾！</td>
+            </tr>
+            <tr>
+              <td>低压共源共栅镜<br />（图 5.13）</td>
+              <td>$V_{GS2} + V_{ov1} \le V_b \le V_{GS1} + V_{TH2}$<br />$V_{\text{out,min}} = V_{ov3} + V_{ov4}$</td>
+              <td>左管栅极拉到 $X$ 点，同时把左右下管漏压都压到 $V_{ov}$。</td>
+            </tr>
+            <tr>
+              <td>恒流源单端差动对<br />（图 5.17）</td>
+              <td>$|A_v| \approx \dfrac{g_{m1}}{2}\big[(2r_{o2}) \parallel r_{o4}\big]$</td>
+              <td>无对称性不能用半边电路；左支路电流白白浪费进 $V_{DD}$。</td>
+            </tr>
+            <tr>
+              <td>有源电流镜差动对<br />（图 5.20 / 5.21）</td>
+              <td>对称平衡点：$V_{\text{out}} = V_F = V_{DD} - |V_{GS3}|$<br />摆幅约束：$V_{\text{out}} \ge V_{\text{in,CM}} - V_{THn}$</td>
+              <td>PMOS 镜折返 $M_1$ 电流实现双倍推挽；失配极敏感，极少开环用。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="footer-nav">
+        <a href="index.html">← 返回作业与讲义总目录</a>
+        <a href="第五章作业解答.html">学完了？立刻去核对第五章配套作业（5.4 / 5.7 / 5.8）→</a>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    // ===== Interactive Lab 1: Example 5.4 (Cascode Large-Signal Sweep) =====
+    (function () {
+      const slider = document.getElementById('vx-slider');
+      const valEl = document.getElementById('vx-val');
+      const m3El = document.getElementById('cas-m3');
+      const m2El = document.getElementById('cas-m2');
+      const vbEl = document.getElementById('cas-vb');
+      const ixEl = document.getElementById('cas-ix');
+      const routEl = document.getElementById('cas-rout');
+      const commentEl = document.getElementById('cas-comment');
+
+      // Parameters: VTH=0.7, Vov=0.3 => VA=1.0, VN=2.0
+      // M3 enters triode at VX = VN - VTH = 1.30 V
+      // M2 enters triode when VB = VA - VTH = 0.30 V (around VX ~ 0.46 V)
+      function evalCascode(vx) {
+        let vb, ix, m3, m2, rout, msg;
+        if (vx >= 1.30) {
+          // Both saturated (slight CLM)
+          vb = 1.00 + 0.015 * (vx - 1.30);
+          ix = 1.00 + 0.004 * (vx - 1.30);
+          m3 = { text: '饱和区', cls: 'state-sat' };
+          m2 = { text: '饱和区', cls: 'state-sat' };
+          rout = { text: '极高 (~gm·ro²)', cls: 'state-sat' };
+          msg = '<strong>全饱和工作区（安全区）</strong>：上管 M3 发挥屏蔽作用，把 V_B 稳稳钳位在 V_A = 1.00 V 附近，输出电流 I_X 几乎完全锁定在 I_REF，输出阻抗极高。';
+        } else if (vx >= 0.46) {
+          // M3 in triode, M2 still saturated
+          const t = (1.30 - vx) / (1.30 - 0.46); // 0 -> 1
+          vb = 1.00 - 0.70 * Math.pow(t, 1.08); // drops from 1.00 to 0.30
+          ix = 1.00 - 0.06 * Math.pow(t, 1.3); // slight CLM drop because M2 still sat
+          m3 = { text: '线性区 (先进入!)', cls: 'state-tri' };
+          m2 = { text: '饱和区', cls: 'state-sat' };
+          rout = { text: '急剧崩塌 (gm3↓)', cls: 'state-tri' };
+          msg = '<strong>过渡区（M3 率先进入线性区！）</strong>：V_X 低于 V_N - V_TH3 = 1.30 V，M3 退出饱和。为了维持电流，M3 需要更大 V_GS3，强行把 V_B 往下拽！此时 M2 仍在饱和区，所以 I_X 仅轻微下滑，但共源共栅的高输出阻抗已经瓦解。';
+        } else {
+          // Both M3 and M2 in triode
+          const u = vx / 0.46; // 1 -> 0
+          vb = 0.30 * u;
+          ix = 0.94 * (2 * u - u * u); // sharp parabolic drop to 0
+          m3 = { text: vx < 0.08 ? '深线性区' : '线性区', cls: 'state-off' };
+          m2 = { text: vx < 0.08 ? '深线性区' : '线性区', cls: 'state-off' };
+          rout = { text: '极低 (纯电阻)', cls: 'state-off' };
+          msg = '<strong>双线性区（电流断崖下跌）</strong>：V_B 已经跌破 V_A - V_TH2 = 0.30 V，底管 M2 也掉进线性区！电流源彻底丧失恒流能力，I_X 断崖式跌向 0。';
+        }
+        return { vb, ix, m3, m2, rout, msg };
+      }
+
+      // Draw static curves
+      const xMax = 2.4;
+      const toX = v => (v / xMax) * 282;
+      const toYvb = vb => 165 - (vb / 1.15) * 132;
+      const toYix = ix => 165 - (ix / 1.08) * 132;
+
+      let vbD = '', ixD = '';
+      for (let i = 0; i <= 120; i++) {
+        const vx = (i / 120) * xMax;
+        const r = evalCascode(vx);
+        const cmd = i === 0 ? 'M' : 'L';
+        vbD += `${cmd}${toX(vx).toFixed(1)},${toYvb(r.vb).toFixed(1)} `;
+        ixD += `${cmd}${toX(vx).toFixed(1)},${toYix(r.ix).toFixed(1)} `;
+      }
+      document.getElementById('vb-path').setAttribute('d', vbD);
+      document.getElementById('ix-path').setAttribute('d', ixD);
+
+      function updateCascode() {
+        const vx = parseFloat(slider.value);
+        const r = evalCascode(vx);
+        valEl.textContent = vx.toFixed(2) + ' V';
+        vbEl.textContent = r.vb.toFixed(2) + ' V';
+        ixEl.textContent = r.ix.toFixed(2);
+
+        m3El.className = 'stat-pill ' + r.m3.cls;
+        m3El.querySelector('.stat-val').textContent = r.m3.text;
+        m2El.className = 'stat-pill ' + r.m2.cls;
+        m2El.querySelector('.stat-val').textContent = r.m2.text;
+        routEl.className = 'stat-pill ' + r.rout.cls;
+        routEl.querySelector('.stat-val').textContent = r.rout.text;
+        commentEl.innerHTML = r.msg;
+
+        const cx = toX(vx).toFixed(1);
+        document.getElementById('vb-cursor-x').setAttribute('x1', cx);
+        document.getElementById('vb-cursor-x').setAttribute('x2', cx);
+        document.getElementById('vb-dot').setAttribute('cx', cx);
+        document.getElementById('vb-dot').setAttribute('cy', toYvb(r.vb).toFixed(1));
+
+        document.getElementById('ix-cursor-x').setAttribute('x1', cx);
+        document.getElementById('ix-cursor-x').setAttribute('x2', cx);
+        document.getElementById('ix-dot').setAttribute('cx', cx);
+        document.getElementById('ix-dot').setAttribute('cy', toYix(r.ix).toFixed(1));
+      }
+
+      slider.addEventListener('input', updateCascode);
+      updateCascode();
+    })();
+
+    // ===== Interactive Lab 2: 5.3.1 Active Mirror Large-Signal Sweep =====
+    (function () {
+      const slider = document.getElementById('vid-slider');
+      const valEl = document.getElementById('vid-val');
+      const voutEl = document.getElementById('ota-vout');
+      const commentEl = document.getElementById('ota-comment');
+      const pills = {
+        m1: document.getElementById('ota-m1'),
+        m2: document.getElementById('ota-m2'),
+        m3: document.getElementById('ota-m3'),
+        m4: document.getElementById('ota-m4'),
+        m5: document.getElementById('ota-m5')
+      };
+
+      // Smooth S-curve passing through (0, 2.0V), asymptotes 0V and 3.0V
+      // At vid=0 -> 2.0V; high gain around 0; flattens near -0.45V and +0.40V
+      function evalVout(vid) {
+        // Asymmetric sigmoid so Vout(0) = 2.0V (VDD - |VGS3|)
+        // Using piecewise smooth logistic: 3 / (1 + 0.5 * exp(-k * vid))
+        const k = 7.5;
+        return 3.0 / (1.0 + 0.5 * Math.exp(-k * vid));
+      }
+
+      function evalOTA(vid) {
+        const vout = evalVout(vid);
+        let st, msg;
+        if (vid <= -0.45) {
+          st = {
+            m1: ['关断', 'state-off'],
+            m2: ['深线性区', 'state-tri'],
+            m3: ['关断', 'state-off'],
+            m4: ['关断', 'state-off'],
+            m5: ['深线性区', 'state-tri']
+          };
+          msg = '<strong>极负差动区（V_in1 ≪ V_in2）</strong>：M1 彻底关断，上方电流镜 M3、M4 跟着全部断流关断；由于没有电流从 V_DD 流下，M2 和尾管 M5 均工作在深线性区，I = 0，把 V_out 直接拉死到 0 V。';
+        } else if (vid < -0.14) {
+          st = {
+            m1: ['弱导通/饱和', 'state-sat'],
+            m2: ['线性区', 'state-tri'],
+            m3: ['饱和区', 'state-sat'],
+            m4: ['饱和区', 'state-sat'],
+            m5: ['饱和区', 'state-sat']
+          };
+          msg = '<strong>负向过渡区</strong>：M1 开始导通并开启 M3、M4，但此时 V_out 还很低（低于 V_in2 - V_THn），导致 M2 仍处于线性区；随着 V_in1 逼近 V_in2，V_out 快速爬升。';
+        } else if (vid <= 0.14) {
+          st = {
+            m1: ['饱和区', 'state-sat'],
+            m2: ['饱和区', 'state-sat'],
+            m3: ['饱和区', 'state-sat'],
+            m4: ['饱和区', 'state-sat'],
+            m5: ['饱和区', 'state-sat']
+          };
+          msg = Math.abs(vid) < 0.025
+            ? '<strong>精确对称平衡点（V_in1 = V_in2）</strong>：五只管子全部饱和！由对称性与反证法，此时必有 V_out = V_F = V_DD - |V_GS3| = 2.00 V。但此处增益极陡，一点点失配就会把 V_out 拽飞！'
+            : '<strong>高增益线性放大区（五管全饱和）</strong>：M2 和 M4 同时工作在饱和区，微小的差动输入就能产生极高的斜率（电压增益 A_v = g_m (r_o2 ∥ r_o4)）。';
+        } else if (vid < 0.45) {
+          st = {
+            m1: ['饱和区', 'state-sat'],
+            m2: ['饱和区', 'state-sat'],
+            m3: ['饱和区', 'state-sat'],
+            m4: ['线性区 (先进入)', 'state-tri'],
+            m5: ['饱和区', 'state-sat']
+          };
+          msg = '<strong>正向过渡区（M4 率先进入线性区）</strong>：I_D1、|I_D3|、|I_D4| 增大而 I_D2 减小，V_out 被顶到接近 V_DD（超过 V_F + |V_THp|），把 M4 压进线性区，曲线顶部趋平。';
+        } else {
+          st = {
+            m1: [vid > 0.72 ? '饱和/注意线性' : '饱和区', vid > 0.72 ? 'state-tri' : 'state-sat'],
+            m2: ['关断', 'state-off'],
+            m3: ['饱和区', 'state-sat'],
+            m4: ['深线性区', 'state-tri'],
+            m5: ['饱和区', 'state-sat']
+          };
+          msg = '<strong>极正差动区（V_in1 ≫ V_in2）</strong>：M2 完全关断，M4 电流归零并工作在深线性区，直接把输出拉到 V_out = V_DD (3.0 V)。注意：若 V_in1 进一步高到超过 V_F + V_TH1，M1 也会进入线性区！';
+        }
+        return { vout, st, msg };
+      }
+
+      const toX = vid => ((vid + 1.0) / 2.0) * 560;
+      const toY = vout => 165 - (vout / 3.0) * 147;
+
+      let d = '';
+      for (let i = 0; i <= 140; i++) {
+        const vid = -1.0 + (i / 140) * 2.0;
+        const vout = evalVout(vid);
+        d += `${i === 0 ? 'M' : 'L'}${toX(vid).toFixed(1)},${toY(vout).toFixed(1)} `;
+      }
+      document.getElementById('ota-path').setAttribute('d', d);
+
+      function updateOTA() {
+        const vid = parseFloat(slider.value);
+        const r = evalOTA(vid);
+        valEl.textContent = (vid >= 0 ? '+' : '') + vid.toFixed(2) + ' V';
+        voutEl.textContent = r.vout.toFixed(2) + ' V';
+        commentEl.innerHTML = r.msg;
+
+        for (const k of Object.keys(pills)) {
+          pills[k].className = 'stat-pill ' + r.st[k][1];
+          pills[k].querySelector('.stat-val').textContent = r.st[k][0];
+        }
+
+        const cx = toX(vid).toFixed(1);
+        const cy = toY(r.vout).toFixed(1);
+        document.getElementById('ota-cursor-x').setAttribute('x1', cx);
+        document.getElementById('ota-cursor-x').setAttribute('x2', cx);
+        document.getElementById('ota-dot').setAttribute('cx', cx);
+        document.getElementById('ota-dot').setAttribute('cy', cy);
+      }
+
+      slider.addEventListener('input', updateOTA);
+      updateOTA();
+    })();
+  </script>
+</body>
+</html>
