@@ -33,7 +33,7 @@
     }
 
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
 
     body {
       margin: 0;
@@ -243,26 +243,24 @@
     }
 
     .lec-title {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+      display: block;
       margin: 0;
       font-size: 21px;
       color: var(--primary-dark);
+      line-height: 1.45;
     }
 
     .lec-num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 10px;
       background: var(--primary);
       color: #fff;
       font-size: 13.5px;
       font-weight: 700;
-      padding: 4px 12px;
+      padding: 3px 11px;
       border-radius: 8px;
       white-space: nowrap;
-      flex-shrink: 0;
     }
 
     .lec-tag {
@@ -452,9 +450,12 @@
     }
 
     .katex-display {
+      max-width: 100%;
       margin: 0.6em 0 !important;
       overflow-x: auto;
       overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 3px;
     }
 
     .two-col {
@@ -471,6 +472,31 @@
       align-items: stretch;
     }
 
+    .two-col > *,
+    .two-col-eq > *,
+    .roadmap > *,
+    .status-grid > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .card,
+    .example-box,
+    .lab-box,
+    .mini-card,
+    .intuition,
+    .pitfall,
+    .warn-box,
+    .takeaway,
+    .teacher-say,
+    .formula-block,
+    .fig-wrap,
+    .svg-box,
+    .table-wrap {
+      max-width: 100%;
+      min-width: 0;
+    }
+
     .mini-card {
       background: var(--surface-soft);
       border: 1px solid var(--border);
@@ -485,12 +511,15 @@
     }
 
     .table-wrap {
+      width: 100%;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       margin: 14px 0;
     }
 
     table {
       width: 100%;
+      min-width: 520px;
       border-collapse: collapse;
       font-size: 14px;
       background: #fff;
@@ -535,18 +564,21 @@
       font-size: 16px;
       font-weight: 700;
       color: var(--primary-dark);
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      display: block;
+      line-height: 1.55;
     }
 
     .lab-badge {
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 8px;
       background: var(--primary);
       color: #fff;
       font-size: 11.5px;
       font-weight: 700;
       padding: 2px 9px;
       border-radius: 999px;
+      white-space: nowrap;
     }
 
     .slider-row {
@@ -739,15 +771,40 @@
     .footer-nav a:hover { text-decoration: underline; }
 
     @media (max-width: 840px) {
-      .roadmap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .two-col, .two-col-eq { grid-template-columns: 1fr; }
-      .card { padding: 20px 18px; }
-      .hero { padding: 24px 20px; }
-      .hero h1 { font-size: 22px; }
+      body { font-size: 15px; }
+      .container { padding: 16px 12px 48px; }
+      .topbar-inner { padding: 8px 12px; gap: 6px; }
+      .brand { font-size: 14px; }
+      .nav-links {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .nav-links::-webkit-scrollbar { display: none; }
+      .nav-links a, .print-btn { flex: 0 0 auto; white-space: nowrap; font-size: 12.5px; padding: 4px 9px; }
+      .roadmap { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .two-col, .two-col-eq { grid-template-columns: minmax(0, 1fr); }
+      .card { padding: 18px 14px; margin-bottom: 18px; }
+      .example-box { padding: 14px 13px; }
+      .lab-box { padding: 14px 13px; }
+      .formula-block { padding: 8px 10px; }
+      .hero { padding: 20px 16px; border-radius: 14px; }
+      .hero h1 { font-size: 20px; }
+      .lec-title { font-size: 18px; }
+      .slider-row { padding: 10px 12px; gap: 8px; }
+      .slider-row label { min-width: 0; width: 100%; font-size: 14px; }
+      .slider-row input[type="range"] { min-width: 0; }
+      .status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .katex { font-size: 1.02em; }
+      .katex-display > .katex { font-size: 0.92em; }
     }
 
     @media (max-width: 520px) {
-      .roadmap { grid-template-columns: 1fr; }
+      .roadmap { grid-template-columns: minmax(0, 1fr); }
+      .print-btn { display: none; }
     }
 
     @media print {
@@ -892,9 +949,14 @@
             <p><strong>题目</strong>：在图 5.10(a) 中，画出 $V_X, V_Y$ 随 $I_{\text{REF}}$ 变化的草图。如果 $I_{\text{REF}}$ 由实际电流源实现、两端至少需要 $0.5\text{ V}$ 压降，求 $I_{\text{REF}}$ 的最大值。</p>
             <p><strong>一步步拆解</strong>：</p>
             <ol>
-              <li>因为左右两支路成比例，所以 $V_Y = V_X = V_{GS1} = V_{TH1} + \sqrt{\dfrac{2 I_{\text{REF}}}{\mu_n C_{ox}(W/L)_1}}$。因此随着 $I_{\text{REF}}$ 从 $0$ 增大，$V_X, V_Y$ 从纵轴 $V_{TH1}$ 起步，按<strong>平方根规律</strong>（上凸曲线）单调上升（图 5.10(b)）。</li>
+              <li>因为左右两支路成比例，所以有：
+                $$V_Y = V_X = V_{GS1} = V_{TH1} + \sqrt{\frac{2 I_{\text{REF}}}{\mu_n C_{ox}(W/L)_1}}$$
+                因此随着 $I_{\text{REF}}$ 从 $0$ 增大，$V_X, V_Y$ 从纵轴 $V_{TH1}$ 起步，按<strong>平方根规律</strong>（上凸曲线）单调上升（图 5.10(b)）。</li>
               <li>电流源 $I_{\text{REF}}$ 下端接在 $N$ 点，其两端压降为 $V_{DD} - V_N$。而 $N$ 点下方叠着两个栅源压降：
-                $$V_N = V_{GS0} + V_{GS1} = \sqrt{\frac{2 I_{\text{REF}}}{\mu_n C_{ox}}}\left[\sqrt{\left(\frac{L}{W}\right)_0} + \sqrt{\left(\frac{L}{W}\right)_1}\right] + V_{TH0} + V_{TH1}$$
+                $$\begin{aligned}
+                V_N &= V_{GS0} + V_{GS1} \\
+                &= \sqrt{\frac{2 I_{\text{REF}}}{\mu_n C_{ox}}}\left[\sqrt{\left(\frac{L}{W}\right)_0} + \sqrt{\left(\frac{L}{W}\right)_1}\right] + V_{TH0} + V_{TH1}
+                \end{aligned}$$
               </li>
               <li>令 $V_{DD} - V_N = 0.5\text{ V}$，移项平方立刻解出上限（式 5.11）：
                 $$I_{\text{REF,max}} = \frac{\mu_n C_{ox}}{2}\cdot\frac{(V_{DD} - 0.5\text{ V} - V_{TH0} - V_{TH1})^2}{\left(\sqrt{(L/W)_0} + \sqrt{(L/W)_1}\right)^2}$$
