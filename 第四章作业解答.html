@@ -453,6 +453,11 @@
       align-items: start;
     }
 
+    .two-col > *,
+    .two-col-equal > * {
+      min-width: 0;
+    }
+
     .param-strip {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -1197,54 +1202,50 @@
             <span class="sub-badge">小问 (a)</span>
             <span class="sub-card-title">差动输入：$V_{\text{in1}}, V_{\text{in2}}$ 差动从 $0$ 变化到 $V_{DD}$</span>
           </div>
-          <div class="two-col">
-            <div>
-              <p>定义差动输入 $V_{\text{id}} = V_{\text{in1}} - V_{\text{in2}}$（当 $V_{\text{in1}}$ 从 $0 \to V_{DD}$、$V_{\text{in2}}$ 反向从 $V_{DD} \to 0$ 时，$V_{\text{id}}$ 围绕共模 $V_{DD}/2$ 从 $-V_{DD}$ 扫到 $+V_{DD}$），差动输出 $V_{\text{out}} = V_{\text{out1}} - V_{\text{out2}}$。</p>
-              <ol>
-                <li><strong>对称性与原点</strong>：电路完全左右对称 $\implies$ $V_{\text{id}} = 0$ 时 $V_{\text{out1}} = V_{\text{out2}}$、$I_{R1} = 0$、$V_{\text{out}} = 0$；曲线关于原点<strong>奇对称</strong>（$V_{\text{out}}(-V_{\text{id}}) = -V_{\text{out}}(V_{\text{id}})$），因此只需彻底分析 $V_{\text{id}} \ge 0$（右侧半支）即可镜像出左侧。</li>
-                <li><strong>区域 ①：$0 \le V_{\text{id}} < \Delta V_{\text{in1}} = \sqrt{2}(V_{GS1,2} - V_{TH,n})$（$M_1, M_2$ 均导通）</strong>：
-                  在原点附近，跨接电阻 $R_1$ 对差动信号拆半为 $R_1/2$ 接地，与二极管负载 $1/g_{m3}$ 并联，斜率即小信号差动增益：
-                  $$A_v = \left.\frac{\partial V_{\text{out}}}{\partial V_{\text{id}}}\right|_{V_{\text{id}}=0} = -g_{m1}\left(\frac{1}{g_{m3}} \parallel \frac{R_1}{2} \parallel r_{o1} \parallel r_{o3}\right) \approx -g_{m1}\left(\frac{1}{g_{m3}} \parallel \frac{R_1}{2}\right)$$
-                  随 $V_{\text{id}}$ 增大，$I_{D1} \uparrow$、$I_{D2} \downarrow$，$V_{\text{out1}}$ 下降、$V_{\text{out2}}$ 上升，故 $V_{\text{out}}$ 沿较平缓的负斜率单调下降。</li>
-                <li><strong>拐点：$V_{\text{id}} = \Delta V_{\text{in1}} = \sqrt{2}(V_{GS1,2} - V_{TH,n})$（$M_2$ 关断）</strong>：
-                  全部尾电流 $I_{SS}$ 切入 $M_1$（$I_{D1} = I_{SS},\ I_{D2} = 0$）。注意此时<strong>$M_4$ 并未关断</strong>！因为 $V_{\text{out2}} > V_{\text{out1}}$，$M_4$ 仍经 $R_1$ 向 $M_1$ 提供一股分流电流 $I_{R1} = I_{D4}$（与 $M_3$ 共同满足 $I_{D3} + I_{D4} = I_{SS}$），输出差压稳定钳位在负值平台：
-                  $$V_{\text{out}} = V_{\text{out1}} - V_{\text{out2}} = -I_{R1} R_1 = -\big(|V_{GS3}| - |V_{GS4}|\big)$$
-                </li>
-                <li><strong>区域 ②：$\Delta V_{\text{in1}} < V_{\text{id}} \le V_{DD}$（平台轻微向下倾斜）</strong>：
-                  $V_{\text{in1}}$ 继续升高至 $V_{DD}$ 时，共源节点 $V_P = V_{\text{in1}} - V_{GS1}$ 跟随抬升，尾电流源 $M_5$ 受沟道长度调制效应（$\lambda_5 \neq 0$）影响使 $I_{D5}$ 略有增大，因此输出幅值 $|V_{\text{out}}|$ 略微增大，负向平台呈现<strong>极其轻微的向下微斜</strong>。（即使极高 $V_{\text{in1}}$ 下 $M_1$ 进入线性区，总电流仍受 $M_5$ 钳制，曲线维持在该平台上。）</li>
-              </ol>
-            </div>
-            <div class="svg-box" style="margin: 0;">
-              <svg viewBox="0 0 380 245" width="365" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
-                <defs>
-                  <marker id="a16" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
-                  </marker>
-                </defs>
-                <text x="190" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">小问 (a)：差动传输特性 V<tspan dy="2" font-size="8.5">out</tspan><tspan dy="-2"> vs. V</tspan><tspan dy="2" font-size="8.5">id</tspan></text>
-                <!-- axes -->
-                <line x1="20" y1="125" x2="360" y2="125" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
-                <line x1="190" y1="226" x2="190" y2="30" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
-                <text x="198" y="38" font-size="12.5" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">out</tspan></text>
-                <text x="362" y="119" text-anchor="end" font-size="12" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">id</tspan></text>
-                <!-- guides -->
-                <line x1="256" y1="125" x2="256" y2="192" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
-                <line x1="124" y1="58" x2="124" y2="125" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
-                <!-- odd symmetric curve -->
-                <path d="M 38 52 L 124 58 C 156 64, 173 95, 190 125 C 207 155, 224 186, 256 192 L 342 198" fill="none" stroke="#1d4ed8" stroke-width="2.6" />
-                <circle cx="256" cy="192" r="3.4" fill="#be123c" />
-                <circle cx="124" cy="58" r="3" fill="#64748b" />
-                <!-- annotations -->
-                <text x="262" y="108" text-anchor="middle" font-size="10" font-weight="600" fill="#be123c">+√2(V<tspan dy="2" font-size="7.5">GS1,2</tspan><tspan dy="-2">−V</tspan><tspan dy="2" font-size="7.5">TH,n</tspan><tspan dy="-2">)</tspan></text>
-                <text x="124" y="140" text-anchor="middle" font-size="10" fill="#64748b">−ΔV<tspan dy="2" font-size="7.5">in1</tspan></text>
-                <text x="298" y="182" text-anchor="middle" font-size="10" fill="#be123c">M<tspan dy="2" font-size="7.5">2</tspan><tspan dy="-2"> 关断</tspan></text>
-                <text x="300" y="213" text-anchor="middle" font-size="10" fill="#475569">λ<tspan dy="2" font-size="7.5">5</tspan><tspan dy="-2"> 致平台微倾</tspan></text>
-                <text x="86" y="45" text-anchor="middle" font-size="10" fill="#475569">M<tspan dy="2" font-size="7.5">1</tspan><tspan dy="-2"> 关断（奇对称）</tspan></text>
-                <text x="342" y="140" text-anchor="middle" font-size="10.5" fill="#475569">+V<tspan dy="2" font-size="8">DD</tspan></text>
-                <text x="38" y="140" text-anchor="middle" font-size="10.5" fill="#475569">−V<tspan dy="2" font-size="8">DD</tspan></text>
-              </svg>
-              <div class="fig-caption">注：教材参考答案仅画出 $V_{\text{id}} \ge 0$ 右半支，完整差动扫掠呈原点奇对称</div>
-            </div>
+          <p>定义差动输入 $V_{\text{id}} = V_{\text{in1}} - V_{\text{in2}}$（当 $V_{\text{in1}}$ 从 $0 \to V_{DD}$、$V_{\text{in2}}$ 反向从 $V_{DD} \to 0$ 时，$V_{\text{id}}$ 围绕共模 $V_{DD}/2$ 从 $-V_{DD}$ 扫到 $+V_{DD}$），差动输出 $V_{\text{out}} = V_{\text{out1}} - V_{\text{out2}}$。</p>
+          <ol>
+            <li><strong>对称性与原点</strong>：电路完全左右对称 $\implies$ $V_{\text{id}} = 0$ 时 $V_{\text{out1}} = V_{\text{out2}}$、$I_{R1} = 0$、$V_{\text{out}} = 0$；曲线关于原点<strong>奇对称</strong>（$V_{\text{out}}(-V_{\text{id}}) = -V_{\text{out}}(V_{\text{id}})$），因此只需彻底分析 $V_{\text{id}} \ge 0$（右侧半支）即可镜像出左侧。</li>
+            <li><strong>区域 ①：$0 \le V_{\text{id}} < \Delta V_{\text{in1}} = \sqrt{2}(V_{GS1,2} - V_{TH,n})$（$M_1, M_2$ 均导通）</strong>：
+              在原点附近，跨接电阻 $R_1$ 对差动信号拆半为 $R_1/2$ 接地，与二极管负载 $1/g_{m3}$ 并联，斜率即小信号差动增益：
+              $$A_v = \left.\frac{\partial V_{\text{out}}}{\partial V_{\text{id}}}\right|_{V_{\text{id}}=0} = -g_{m1}\left(\frac{1}{g_{m3}} \parallel \frac{R_1}{2} \parallel r_{o1} \parallel r_{o3}\right) \approx -g_{m1}\left(\frac{1}{g_{m3}} \parallel \frac{R_1}{2}\right)$$
+              随 $V_{\text{id}}$ 增大，$I_{D1} \uparrow$、$I_{D2} \downarrow$，$V_{\text{out1}}$ 下降、$V_{\text{out2}}$ 上升，故 $V_{\text{out}}$ 沿较平缓的负斜率单调下降。</li>
+            <li><strong>拐点：$V_{\text{id}} = \Delta V_{\text{in1}} = \sqrt{2}(V_{GS1,2} - V_{TH,n})$（$M_2$ 关断）</strong>：
+              全部尾电流 $I_{SS}$ 切入 $M_1$（$I_{D1} = I_{SS},\ I_{D2} = 0$）。注意此时<strong>$M_4$ 并未关断</strong>！因为 $V_{\text{out2}} > V_{\text{out1}}$，$M_4$ 仍经 $R_1$ 向 $M_1$ 提供一股分流电流 $I_{R1} = I_{D4}$（与 $M_3$ 共同满足 $I_{D3} + I_{D4} = I_{SS}$），输出差压稳定钳位在负值平台：
+              $$V_{\text{out}} = V_{\text{out1}} - V_{\text{out2}} = -I_{R1} R_1 = -\big(|V_{GS3}| - |V_{GS4}|\big)$$
+            </li>
+            <li><strong>区域 ②：$\Delta V_{\text{in1}} < V_{\text{id}} \le V_{DD}$（平台轻微向下倾斜）</strong>：
+              $V_{\text{in1}}$ 继续升高至 $V_{DD}$ 时，共源节点 $V_P = V_{\text{in1}} - V_{GS1}$ 跟随抬升，尾电流源 $M_5$ 受沟道长度调制效应（$\lambda_5 \neq 0$）影响使 $I_{D5}$ 略有增大，因此输出幅值 $|V_{\text{out}}|$ 略微增大，负向平台呈现<strong>极其轻微的向下微斜</strong>。（即使极高 $V_{\text{in1}}$ 下 $M_1$ 进入线性区，总电流仍受 $M_5$ 钳制，曲线维持在该平台上。）</li>
+          </ol>
+          <div class="svg-box" style="margin-bottom: 0;">
+            <svg viewBox="0 0 380 245" width="560" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
+              <defs>
+                <marker id="a16" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+                </marker>
+              </defs>
+              <text x="190" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">小问 (a)：差动传输特性 V<tspan dy="2" font-size="8.5">out</tspan><tspan dy="-2"> vs. V</tspan><tspan dy="2" font-size="8.5">id</tspan></text>
+              <!-- axes -->
+              <line x1="20" y1="125" x2="360" y2="125" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
+              <line x1="190" y1="226" x2="190" y2="30" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
+              <text x="198" y="38" font-size="12.5" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">out</tspan></text>
+              <text x="362" y="119" text-anchor="end" font-size="12" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">id</tspan></text>
+              <!-- guides -->
+              <line x1="256" y1="125" x2="256" y2="192" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
+              <line x1="124" y1="58" x2="124" y2="125" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
+              <!-- odd symmetric curve -->
+              <path d="M 38 52 L 124 58 C 156 64, 173 95, 190 125 C 207 155, 224 186, 256 192 L 342 198" fill="none" stroke="#1d4ed8" stroke-width="2.6" />
+              <circle cx="256" cy="192" r="3.4" fill="#be123c" />
+              <circle cx="124" cy="58" r="3" fill="#64748b" />
+              <!-- annotations -->
+              <text x="262" y="108" text-anchor="middle" font-size="10" font-weight="600" fill="#be123c">+√2(V<tspan dy="2" font-size="7.5">GS1,2</tspan><tspan dy="-2">−V</tspan><tspan dy="2" font-size="7.5">TH,n</tspan><tspan dy="-2">)</tspan></text>
+              <text x="124" y="140" text-anchor="middle" font-size="10" fill="#64748b">−ΔV<tspan dy="2" font-size="7.5">in1</tspan></text>
+              <text x="298" y="182" text-anchor="middle" font-size="10" fill="#be123c">M<tspan dy="2" font-size="7.5">2</tspan><tspan dy="-2"> 关断</tspan></text>
+              <text x="300" y="213" text-anchor="middle" font-size="10" fill="#475569">λ<tspan dy="2" font-size="7.5">5</tspan><tspan dy="-2"> 致平台微倾</tspan></text>
+              <text x="86" y="45" text-anchor="middle" font-size="10" fill="#475569">M<tspan dy="2" font-size="7.5">1</tspan><tspan dy="-2"> 关断（奇对称）</tspan></text>
+              <text x="342" y="140" text-anchor="middle" font-size="10.5" fill="#475569">+V<tspan dy="2" font-size="8">DD</tspan></text>
+              <text x="38" y="140" text-anchor="middle" font-size="10.5" fill="#475569">−V<tspan dy="2" font-size="8">DD</tspan></text>
+            </svg>
+            <div class="fig-caption">注：教材参考答案仅画出 $V_{\text{id}} \ge 0$ 右半支，完整差动扫掠呈原点奇对称</div>
           </div>
         </div>
 
@@ -1254,77 +1255,73 @@
             <span class="sub-badge">小问 (b)</span>
             <span class="sub-card-title">共模输入：$V_{\text{in1}} = V_{\text{in2}} = V_{\text{in,CM}}$ 从 $0$ 变化到 $V_{DD}$</span>
           </div>
-          <div class="two-col">
-            <div>
-              <p>因电路严格对称且 $V_{\text{in1}} = V_{\text{in2}} = V_{\text{in,CM}}$（参考答案记作 $V_{ic}$），必有 $V_{\text{out1}} = V_{\text{out2}}$、$I_{R1} = 0$（$R_1$ 相当于开路），故<strong>差动输出恒为零</strong>（$V_{\text{out}} = V_{\text{out1}} - V_{\text{out2}} \equiv 0$）。下面给出拉扎维参考答案所关注的<strong>单端输出 $V_{\text{out1}} = V_{\text{out2}}$</strong> 随 $V_{\text{in,CM}}$ 变化的三个区域：</p>
-              <ol>
-                <li><strong>区域 ①：$0 \le V_{\text{in,CM}} \le V_{TH,n}$（$M_1, M_2$ 截止）</strong>：
-                  $M_1, M_2$ 无法导通，故 $I_{D1} = I_{D2} = I_{D5} = 0$，$V_P = 0$（$M_5$ 处于无电流的深线性区）。二极管连接的 $M_3, M_4$ 电流为 $0$，停在导通临界边缘 $|V_{GS3,4}| = |V_{TH,p}|$，因此单端输出保持水平：
-                  $$V_{\text{out1}} = V_{\text{out2}} = V_{DD} - |V_{TH,p}|$$
-                </li>
-                <li><strong>区域 ②：$V_{TH,n} < V_{\text{in,CM}} < V_{GS1} + (V_{GS5} - V_{TH,n})$（$M_1, M_2$ 导通，$M_5$ 在线性区）</strong>：
-                  $V_{\text{in,CM}}$ 刚超过 $V_{TH,n}$ 后 $M_1, M_2$ 开始导通，但共源节点电位 $V_P$ 尚低于 $M_5$ 的过驱动电压 $V_{ov5} = V_{GS5} - V_{TH,n}$，故尾管 $M_5$ 工作在<strong>线性区</strong>（等效电阻）。随 $V_{\text{in,CM}}$ 升高，$V_P$ 升高、尾电流 $I_{D5}$ 从 $0$ 平滑增大至 $I_{SS}$，每支路电流 $I_{D3} = I_{D4} = I_{D5}/2$ 同步增大，导致 $|V_{GS3,4}| = |V_{TH,p}| + \sqrt{\frac{I_{D5}}{\mu_p C_{ox}(W/L)_{3,4}}}$ 增大，单端输出 $V_{\text{out1,2}} = V_{DD} - |V_{GS3,4}|$ 随之<strong>平滑下降</strong>。
-                </li>
-                <li><strong>区域 ③：$V_{GS1} + (V_{GS5} - V_{TH,n}) \le V_{\text{in,CM}} \le V_{DD}$（$M_5$ 进入饱和区）</strong>：
-                  当 $V_P = V_{\text{in,CM}} - V_{GS1}$ 达到 $V_{ov5}$ 时，$M_5$ 进入饱和区并提供近似恒定的尾电流 $I_{SS}$（两支路各分得 $I_{SS}/2$），单端输出进入近似水平平台：
-                  $$V_{\text{out1}} = V_{\text{out2}} = V_{DD} - |V_{GS3}|_{I_{SS}/2} = V_{DD} - |V_{TH,p}| - \sqrt{\frac{I_{SS}}{\mu_p C_{ox}(W/L)_{3,4}}}$$
-                  随 $V_{\text{in,CM}}$ 继续增大，$V_P$ 上升导致 $M_5$ 因沟道长度调制效应（$\lambda_5 \neq 0$）电流微增，故平台呈极其轻微的向下倾斜。
-                </li>
-              </ol>
-            </div>
-            <div class="svg-box" style="margin: 0;">
-              <svg viewBox="0 0 380 250" width="365" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
-                <defs>
-                  <marker id="a16b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
-                  </marker>
-                  <marker id="a16blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8" />
-                  </marker>
-                </defs>
-                <text x="190" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">小问 (b)：共模特性 V<tspan dy="2" font-size="8.5">out1,2</tspan><tspan dy="-2"> vs. V</tspan><tspan dy="2" font-size="8.5">in,CM</tspan></text>
-                <!-- axes -->
-                <line x1="78" y1="200" x2="362" y2="200" stroke="#334155" stroke-width="1.5" marker-end="url(#a16b)" />
-                <line x1="88" y1="210" x2="88" y2="30" stroke="#334155" stroke-width="1.5" marker-end="url(#a16b)" />
-                <text x="96" y="38" font-size="12" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="8.5">out1,2</tspan></text>
-                <text x="364" y="192" text-anchor="end" font-size="11.5" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="8.5">in,CM</tspan></text>
+          <p>因电路严格对称且 $V_{\text{in1}} = V_{\text{in2}} = V_{\text{in,CM}}$（参考答案记作 $V_{ic}$），必有 $V_{\text{out1}} = V_{\text{out2}}$、$I_{R1} = 0$（$R_1$ 相当于开路），故<strong>差动输出恒为零</strong>（$V_{\text{out}} = V_{\text{out1}} - V_{\text{out2}} \equiv 0$）。下面给出拉扎维参考答案所关注的<strong>单端输出 $V_{\text{out1}} = V_{\text{out2}}$</strong> 随 $V_{\text{in,CM}}$ 变化的三个区域：</p>
+          <ol>
+            <li><strong>区域 ①：$0 \le V_{\text{in,CM}} \le V_{TH,n}$（$M_1, M_2$ 截止）</strong>：
+              $M_1, M_2$ 无法导通，故 $I_{D1} = I_{D2} = I_{D5} = 0$，$V_P = 0$（$M_5$ 处于无电流的深线性区）。二极管连接的 $M_3, M_4$ 电流为 $0$，停在导通临界边缘 $|V_{GS3,4}| = |V_{TH,p}|$，因此单端输出保持水平：
+              $$V_{\text{out1}} = V_{\text{out2}} = V_{DD} - |V_{TH,p}|$$
+            </li>
+            <li><strong>区域 ②：$V_{TH,n} < V_{\text{in,CM}} < V_{GS1} + (V_{GS5} - V_{TH,n})$（$M_1, M_2$ 导通，$M_5$ 在线性区）</strong>：
+              $V_{\text{in,CM}}$ 刚超过 $V_{TH,n}$ 后 $M_1, M_2$ 开始导通，但共源节点电位 $V_P$ 尚低于 $M_5$ 的过驱动电压 $V_{ov5} = V_{GS5} - V_{TH,n}$，故尾管 $M_5$ 工作在<strong>线性区</strong>（等效电阻）。随 $V_{\text{in,CM}}$ 升高，$V_P$ 升高、尾电流 $I_{D5}$ 从 $0$ 平滑增大至 $I_{SS}$，每支路电流 $I_{D3} = I_{D4} = I_{D5}/2$ 同步增大，导致 $|V_{GS3,4}| = |V_{TH,p}| + \sqrt{\frac{I_{D5}}{\mu_p C_{ox}(W/L)_{3,4}}}$ 增大，单端输出 $V_{\text{out1,2}} = V_{DD} - |V_{GS3,4}|$ 随之<strong>平滑下降</strong>。
+            </li>
+            <li><strong>区域 ③：$V_{GS1} + (V_{GS5} - V_{TH,n}) \le V_{\text{in,CM}} \le V_{DD}$（$M_5$ 进入饱和区）</strong>：
+              当 $V_P = V_{\text{in,CM}} - V_{GS1}$ 达到 $V_{ov5}$ 时，$M_5$ 进入饱和区并提供近似恒定的尾电流 $I_{SS}$（两支路各分得 $I_{SS}/2$），单端输出进入近似水平平台：
+              $$V_{\text{out1}} = V_{\text{out2}} = V_{DD} - |V_{GS3}|_{I_{SS}/2} = V_{DD} - |V_{TH,p}| - \sqrt{\frac{I_{SS}}{\mu_p C_{ox}(W/L)_{3,4}}}$$
+              随 $V_{\text{in,CM}}$ 继续增大，$V_P$ 上升导致 $M_5$ 因沟道长度调制效应（$\lambda_5 \neq 0$）电流微增，故平台呈极其轻微的向下倾斜。
+            </li>
+          </ol>
+          <div class="svg-box">
+            <svg viewBox="0 0 380 250" width="560" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
+              <defs>
+                <marker id="a16b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+                </marker>
+                <marker id="a16blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8" />
+                </marker>
+              </defs>
+              <text x="190" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">小问 (b)：共模特性 V<tspan dy="2" font-size="8.5">out1,2</tspan><tspan dy="-2"> vs. V</tspan><tspan dy="2" font-size="8.5">in,CM</tspan></text>
+              <!-- axes -->
+              <line x1="78" y1="200" x2="362" y2="200" stroke="#334155" stroke-width="1.5" marker-end="url(#a16b)" />
+              <line x1="88" y1="210" x2="88" y2="30" stroke="#334155" stroke-width="1.5" marker-end="url(#a16b)" />
+              <text x="96" y="38" font-size="12" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="8.5">out1,2</tspan></text>
+              <text x="364" y="192" text-anchor="end" font-size="11.5" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="8.5">in,CM</tspan></text>
 
-                <!-- Horizontal guides -->
-                <line x1="84" y1="62" x2="152" y2="62" stroke="#94a3b8" stroke-dasharray="3,3" stroke-width="1" />
-                <line x1="84" y1="150" x2="215" y2="150" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
-                <!-- Vertical guides -->
-                <line x1="152" y1="62" x2="152" y2="200" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
-                <line x1="215" y1="150" x2="215" y2="200" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
-                <line x1="338" y1="157" x2="338" y2="200" stroke="#cbd5e1" stroke-dasharray="3,3" stroke-width="1" />
+              <!-- Horizontal guides -->
+              <line x1="84" y1="62" x2="152" y2="62" stroke="#94a3b8" stroke-dasharray="3,3" stroke-width="1" />
+              <line x1="84" y1="150" x2="215" y2="150" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
+              <!-- Vertical guides -->
+              <line x1="152" y1="62" x2="152" y2="200" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
+              <line x1="215" y1="150" x2="215" y2="200" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
+              <line x1="338" y1="157" x2="338" y2="200" stroke="#cbd5e1" stroke-dasharray="3,3" stroke-width="1" />
 
-                <!-- Vout1,2 curve -->
-                <path d="M 88 62 L 152 62 C 174 64, 190 138, 215 150 L 338 157" fill="none" stroke="#0f766e" stroke-width="2.7" />
-                <!-- Differential Vout = 0 highlight -->
-                <line x1="88" y1="200" x2="338" y2="200" stroke="#be123c" stroke-width="2" stroke-dasharray="6,4" />
-                <circle cx="152" cy="62" r="3.2" fill="#0f766e" />
-                <circle cx="215" cy="150" r="3.2" fill="#be123c" />
+              <!-- Vout1,2 curve -->
+              <path d="M 88 62 L 152 62 C 174 64, 190 138, 215 150 L 338 157" fill="none" stroke="#0f766e" stroke-width="2.7" />
+              <!-- Differential Vout = 0 highlight -->
+              <line x1="88" y1="200" x2="338" y2="200" stroke="#be123c" stroke-width="2" stroke-dasharray="6,4" />
+              <circle cx="152" cy="62" r="3.2" fill="#0f766e" />
+              <circle cx="215" cy="150" r="3.2" fill="#be123c" />
 
-                <!-- Y labels -->
-                <text x="82" y="66" text-anchor="end" font-size="10.2" font-weight="600" fill="#0f172a">V<tspan dy="2" font-size="7.5">DD</tspan><tspan dy="-2">−|V</tspan><tspan dy="2" font-size="7.5">TH,p</tspan><tspan dy="-2">|</tspan></text>
-                <text x="82" y="154" text-anchor="end" font-size="10.2" font-weight="600" fill="#0f172a">V<tspan dy="2" font-size="7.5">DD</tspan><tspan dy="-2">−|V</tspan><tspan dy="2" font-size="7.5">GS3</tspan><tspan dy="-2">|</tspan></text>
-                <text x="82" y="204" text-anchor="end" font-size="10" fill="#475569">0</text>
+              <!-- Y labels -->
+              <text x="82" y="66" text-anchor="end" font-size="10.2" font-weight="600" fill="#0f172a">V<tspan dy="2" font-size="7.5">DD</tspan><tspan dy="-2">−|V</tspan><tspan dy="2" font-size="7.5">TH,p</tspan><tspan dy="-2">|</tspan></text>
+              <text x="82" y="154" text-anchor="end" font-size="10.2" font-weight="600" fill="#0f172a">V<tspan dy="2" font-size="7.5">DD</tspan><tspan dy="-2">−|V</tspan><tspan dy="2" font-size="7.5">GS3</tspan><tspan dy="-2">|</tspan></text>
+              <text x="82" y="204" text-anchor="end" font-size="10" fill="#475569">0</text>
 
-                <!-- X labels -->
-                <text x="152" y="216" text-anchor="middle" font-size="10" font-weight="600" fill="#0f172a">V<tspan dy="2" font-size="7.5">TH,n</tspan></text>
-                <text x="230" y="232" text-anchor="middle" font-size="9.5" font-weight="600" fill="#be123c">V<tspan dy="2" font-size="7.5">GS1</tspan><tspan dy="-2">+(V</tspan><tspan dy="2" font-size="7.5">GS5</tspan><tspan dy="-2">−V</tspan><tspan dy="2" font-size="7.5">TH,n</tspan><tspan dy="-2">)</tspan></text>
-                <line x1="215" y1="202" x2="215" y2="220" stroke="#be123c" stroke-width="1" />
-                <text x="338" y="216" text-anchor="middle" font-size="10.5" fill="#475569">V<tspan dy="2" font-size="7.5">DD</tspan></text>
+              <!-- X labels -->
+              <text x="152" y="216" text-anchor="middle" font-size="10" font-weight="600" fill="#0f172a">V<tspan dy="2" font-size="7.5">TH,n</tspan></text>
+              <text x="230" y="232" text-anchor="middle" font-size="9.5" font-weight="600" fill="#be123c">V<tspan dy="2" font-size="7.5">GS1</tspan><tspan dy="-2">+(V</tspan><tspan dy="2" font-size="7.5">GS5</tspan><tspan dy="-2">−V</tspan><tspan dy="2" font-size="7.5">TH,n</tspan><tspan dy="-2">)</tspan></text>
+              <line x1="215" y1="202" x2="215" y2="220" stroke="#be123c" stroke-width="1" />
+              <text x="338" y="216" text-anchor="middle" font-size="10.5" fill="#475569">V<tspan dy="2" font-size="7.5">DD</tspan></text>
 
-                <!-- Region annotations -->
-                <text x="120" y="52" text-anchor="middle" font-size="9.5" fill="#475569">M<tspan dy="2" font-size="7">1,2</tspan><tspan dy="-2"> 截止</tspan></text>
-                <text x="255" y="90" text-anchor="middle" font-size="9.8" fill="#1d4ed8">M<tspan dy="2" font-size="7">1,2</tspan><tspan dy="-2"> 导通</tspan></text>
-                <text x="255" y="104" text-anchor="middle" font-size="9.8" fill="#1d4ed8">M<tspan dy="2" font-size="7">5</tspan><tspan dy="-2"> 线性区</tspan></text>
-                <path d="M 218 96 L 186 106" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#a16blue)" />
-                <text x="282" y="143" text-anchor="middle" font-size="9.8" fill="#0f766e">M<tspan dy="2" font-size="7">5</tspan><tspan dy="-2"> 饱和，λ</tspan><tspan dy="2" font-size="7">5</tspan><tspan dy="-2"> 致微倾</tspan></text>
-                <text x="280" y="191" text-anchor="middle" font-size="9.5" font-weight="600" fill="#be123c">差动输出 V<tspan dy="2" font-size="7">out</tspan><tspan dy="-2"> ≡ 0</tspan></text>
-              </svg>
-              <div class="fig-caption">实线：单端输出 $V_{\text{out1,2}}$；红色虚线：差动输出 $V_{\text{out}} = V_{\text{out1}} - V_{\text{out2}} \equiv 0$</div>
-            </div>
+              <!-- Region annotations -->
+              <text x="120" y="52" text-anchor="middle" font-size="9.5" fill="#475569">M<tspan dy="2" font-size="7">1,2</tspan><tspan dy="-2"> 截止</tspan></text>
+              <text x="255" y="90" text-anchor="middle" font-size="9.8" fill="#1d4ed8">M<tspan dy="2" font-size="7">1,2</tspan><tspan dy="-2"> 导通</tspan></text>
+              <text x="255" y="104" text-anchor="middle" font-size="9.8" fill="#1d4ed8">M<tspan dy="2" font-size="7">5</tspan><tspan dy="-2"> 线性区</tspan></text>
+              <path d="M 218 96 L 186 106" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#a16blue)" />
+              <text x="282" y="143" text-anchor="middle" font-size="9.8" fill="#0f766e">M<tspan dy="2" font-size="7">5</tspan><tspan dy="-2"> 饱和，λ</tspan><tspan dy="2" font-size="7">5</tspan><tspan dy="-2"> 致微倾</tspan></text>
+              <text x="280" y="191" text-anchor="middle" font-size="9.5" font-weight="600" fill="#be123c">差动输出 V<tspan dy="2" font-size="7">out</tspan><tspan dy="-2"> ≡ 0</tspan></text>
+            </svg>
+            <div class="fig-caption">实线：单端输出 $V_{\text{out1,2}}$；红色虚线：差动输出 $V_{\text{out}} = V_{\text{out1}} - V_{\text{out2}} \equiv 0$</div>
           </div>
 
           <div class="pitfall" style="margin-bottom: 0;">
