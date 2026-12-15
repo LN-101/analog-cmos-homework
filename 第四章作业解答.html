@@ -578,7 +578,7 @@
         <a href="#p4-3">4.3</a>
         <a href="#p4-4">4.4</a>
         <a href="#p4-14">4.14</a>
-        <a href="#p4-16">4.16(a)</a>
+        <a href="#p4-16">4.16(图a)</a>
         <a href="#p4-18">4.18</a>
         <a href="#summary-table">4.18 总表</a>
         <button class="print-btn" onclick="window.print()">打印 / PDF</button>
@@ -594,7 +594,7 @@
       <p>从第一性原理与物理直觉出发，逐步拆解每一道题的推导逻辑，并专门标注常见参考答案中的跳步、隐藏假设与易错陷阱。</p>
       <div class="hero-meta">
         <span class="hero-pill">教材：Razavi《模拟 CMOS 集成电路设计》第一版</span>
-        <span class="hero-pill">涵盖题号：4.3 · 4.4 · 4.14 · 4.16(a) · 4.18</span>
+        <span class="hero-pill">涵盖题号：4.3 · 4.4 · 4.14 · 4.16(图a) · 4.18</span>
         <span class="hero-pill">默认条件：表 2.1 参数，$V_{DD}=3\text{ V}$，尺寸单位 $\mu\text{m}$</span>
       </div>
     </header>
@@ -1161,210 +1161,178 @@
       </div>
     </section>
 
-    <!-- ==================== PROBLEM 4.16(a) ==================== -->
+    <!-- ==================== PROBLEM 4.16 (Fig 4.38a) ==================== -->
     <section class="card" id="p4-16">
       <div class="problem-header">
-        <h2 class="problem-title"><span class="prob-num">习题 4.16(a)</span> 图 4.38 五种对称差动电路的大信号传输草图</h2>
-        <span class="prob-tag">大信号差动扫描 · 教材第 109 页</span>
+        <h2 class="problem-title"><span class="prob-num">习题 4.16</span> 图 4.38(a) 电路的大信号差动与共模传输草图</h2>
+        <span class="prob-tag">仅分析图 4.38(a) · (a) 差动 &amp; (b) 共模 · 教材第 109 页</span>
       </div>
 
       <div class="statement">
         <span class="statement-label">原题题干</span>
-        设图 4.38 所示的电路都是对称的，画出以下情况中 $V_{\text{out}}$ 的草图：<br />
+        设图 4.38(a) 所示的电路是对称的，画出以下情况中 $V_{\text{out}}$ 的草图：<br />
         <strong>(a)</strong> $V_{\text{in1}}$ 和 $V_{\text{in2}}$ 为差动信号，且从 $0$ 变化到 $V_{DD}$。<br />
-        <span style="font-size: 13px; color: var(--ink-light);">（注：本次作业仅要求完成 (a) 小问。）</span>
+        <strong>(b)</strong> $V_{\text{in1}}$ 和 $V_{\text{in2}}$ 相等，且从 $0$ 变化到 $V_{DD}$。<br />
+        <span style="font-size: 13px; color: var(--ink-light);">（注：本次作业“4.16(a)”指仅分析图 4.38 中的 <strong>(a) 电路图</strong>，需同时完成 (a) 差动与 (b) 共模两小问。）</span>
       </div>
 
       <div class="fig-wrap">
-        <img src="images/ch4_4.16_4.18_图4.38.png" alt="图 4.38" class="lg" />
-        <div class="fig-caption">教材原图 4.38（第 109 页，共 5 个对称电路）</div>
+        <img src="images/ch4_4.16_图4.38a.png" alt="图 4.38(a)" class="md" />
+        <div class="fig-caption">教材原图 4.38(a)（第 109 页：二极管连接 PMOS 负载 + 输出端跨接电阻 $R_1$）</div>
       </div>
 
       <div class="intuition">
-        <strong class="box-title">统一画图三步法（学会这套方法，任何差动对传输曲线都能直接画对！）</strong>
-        定义差动输入 $V_{\text{id}} = V_{\text{in1}} - V_{\text{in2}}$（当 $V_{\text{in1}}$ 从 $0 \to V_{DD}$ 且 $V_{\text{in2}}$ 反向从 $V_{DD} \to 0$ 时，$V_{\text{id}}$ 围绕共模 $V_{DD}/2$ 从 $-V_{DD}$ 扫到 $+V_{DD}$），差动输出 $V_{\text{out}} = V_{\text{out1}} - V_{\text{out2}}$：
-        <ol style="margin-bottom: 0;">
-          <li><strong>定对称性</strong>：五个电路均完全左右对称 $\implies$ $V_{\text{id}} = 0$ 时必有 $V_{\text{out}} = 0$，且曲线关于原点<strong>奇对称</strong>（$V_{\text{out}}(-V_{\text{id}}) = -V_{\text{out}}(V_{\text{id}})$），因此只需彻底弄清 $V_{\text{id}} \ge 0$（右侧半支）即可镜像出完整图形！</li>
-          <li><strong>看中心斜率</strong>：$V_{\text{id}} = 0$ 附近的斜率就是习题 4.18 的小信号差动增益 $A_v$！增益越大（如 (b)），过零点跌落越陡；增益越小（如 (a)、(e)），过零点越平缓。</li>
-          <li><strong>找大信号拐点与极限平台</strong>：随着 $V_{\text{id}}$ 增大，$I_{D1}$ 升、$I_{D2}$ 降。观察究竟是 <strong>$M_2$ 先关断</strong>（在 $V_{\text{id}} = \Delta V_{\text{in1}} = \sqrt{2}(V_{GS1,2} - V_{TH,n})$ 处，全部 $I_{SS}$ 切入 $M_1$），还是<strong>增益过高导致 $M_1/M_4$ 提前进入线性区钳位</strong>。当 $V_{\text{in1}} \to V_{DD}$ 时，源极电位 $V_P$ 跟随抬高，尾管 $M_5$ 受 $\lambda$ 效应影响使 $I_{SS}$ 略微增大，因此饱和平台往往带有极其轻微的向下微斜。</li>
-        </ol>
+        <strong class="box-title">先抓住核心：跨接电阻 $R_1$ 在“差动”与“共模”下的截然不同作用</strong>
+        <ul style="margin-bottom: 0;">
+          <li><strong>小问 (a) 差动输入</strong>：$V_{\text{out1}} \neq V_{\text{out2}}$，$R_1$ 上有差动电流 $I_{R1} = (V_{\text{out2}} - V_{\text{out1}})/R_1$ 流过，它与 $1/g_{m3}$ 并联<strong>拉低小信号增益和最大输出摆幅</strong>，而且在 $M_2$ 关断后仍让 $M_4$ 保持导通并经 $R_1$ 向 $M_1$ 供电！</li>
+          <li><strong>小问 (b) 共模输入</strong>：$V_{\text{in1}} = V_{\text{in2}} = V_{\text{in,CM}}$，由完全对称性必有 $V_{\text{out1}} = V_{\text{out2}}$。因此<strong>差动输出 $V_{\text{out}} = V_{\text{out1}} - V_{\text{out2}} \equiv 0$</strong>，且 <strong>$R_1$ 两端无压差、电流恒为 $0$（相当于开路）</strong>！此时真正有物理意义的草图是<strong>单端输出 $V_{\text{out1}} = V_{\text{out2}}$</strong> 随共模输入 $V_{\text{in,CM}}$ 的变化规律（与普通二极管连接负载差动对完全一致）。</li>
+        </ul>
       </div>
 
       <div class="sub-grid">
 
-        <!-- 4.16(a) - (a) -->
+        <!-- 4.16 - Subquestion (a): Differential -->
         <div class="sub-card">
           <div class="sub-card-head">
-            <span class="sub-badge">图 4.38(a)</span>
-            <span class="sub-card-title">二极管连接负载 + 输出端跨接电阻 $R_1$</span>
+            <span class="sub-badge">小问 (a)</span>
+            <span class="sub-card-title">差动输入：$V_{\text{in1}}, V_{\text{in2}}$ 差动从 $0$ 变化到 $V_{DD}$</span>
           </div>
           <div class="two-col">
             <div>
-              <ul>
-                <li><strong>原点附近</strong>：跨接电阻 $R_1$ 与 $1/g_{m3}$ 并联进一步拉低增益（$A_v \approx -g_{m1}(g_{m3}^{-1} \| R_1/2)$），因此 $V_{\text{out}}$ 随 $V_{\text{id}}$ 增大以较平缓的负斜率下降。</li>
-                <li><strong>拐点（$V_{\text{id}} = \Delta V_{\text{in1}} = \sqrt{2} V_{ov1,2}$）</strong>：$M_2$ 关断，$I_{D1} = I_{SS}$。注意此时<strong>并非 $M_4$ 关断</strong>——因为 $V_{\text{out2}} > V_{\text{out1}}$，右侧 $M_4$ 仍提供一股电流经 $R_1$ 流向 $M_1$（与 $M_3$ 分担 $I_{SS}$），从而输出差压 $V_{\text{out}} = -I_{R1} R_1$ 被稳定钳位在一个负值平台上。</li>
-                <li><strong>极大 $V_{\text{id}}$ 段</strong>：$V_{\text{in1}}$ 继续升高至 $V_{DD}$ 时，源极 $V_P$ 升高，$M_1$ 进入线性区但总电流仍受 $M_5$ 控制（因 $\lambda_5$ 使 $I_{SS}$ 略微增大），故平台呈轻微向下倾斜。</li>
-              </ul>
+              <p>定义差动输入 $V_{\text{id}} = V_{\text{in1}} - V_{\text{in2}}$（当 $V_{\text{in1}}$ 从 $0 \to V_{DD}$、$V_{\text{in2}}$ 反向从 $V_{DD} \to 0$ 时，$V_{\text{id}}$ 围绕共模 $V_{DD}/2$ 从 $-V_{DD}$ 扫到 $+V_{DD}$），差动输出 $V_{\text{out}} = V_{\text{out1}} - V_{\text{out2}}$。</p>
+              <ol>
+                <li><strong>对称性与原点</strong>：电路完全左右对称 $\implies$ $V_{\text{id}} = 0$ 时 $V_{\text{out1}} = V_{\text{out2}}$、$I_{R1} = 0$、$V_{\text{out}} = 0$；曲线关于原点<strong>奇对称</strong>（$V_{\text{out}}(-V_{\text{id}}) = -V_{\text{out}}(V_{\text{id}})$），因此只需彻底分析 $V_{\text{id}} \ge 0$（右侧半支）即可镜像出左侧。</li>
+                <li><strong>区域 ①：$0 \le V_{\text{id}} < \Delta V_{\text{in1}} = \sqrt{2}(V_{GS1,2} - V_{TH,n})$（$M_1, M_2$ 均导通）</strong>：
+                  在原点附近，跨接电阻 $R_1$ 对差动信号拆半为 $R_1/2$ 接地，与二极管负载 $1/g_{m3}$ 并联，斜率即小信号差动增益：
+                  $$A_v = \left.\frac{\partial V_{\text{out}}}{\partial V_{\text{id}}}\right|_{V_{\text{id}}=0} = -g_{m1}\left(\frac{1}{g_{m3}} \parallel \frac{R_1}{2} \parallel r_{o1} \parallel r_{o3}\right) \approx -g_{m1}\left(\frac{1}{g_{m3}} \parallel \frac{R_1}{2}\right)$$
+                  随 $V_{\text{id}}$ 增大，$I_{D1} \uparrow$、$I_{D2} \downarrow$，$V_{\text{out1}}$ 下降、$V_{\text{out2}}$ 上升，故 $V_{\text{out}}$ 沿较平缓的负斜率单调下降。</li>
+                <li><strong>拐点：$V_{\text{id}} = \Delta V_{\text{in1}} = \sqrt{2}(V_{GS1,2} - V_{TH,n})$（$M_2$ 关断）</strong>：
+                  全部尾电流 $I_{SS}$ 切入 $M_1$（$I_{D1} = I_{SS},\ I_{D2} = 0$）。注意此时<strong>$M_4$ 并未关断</strong>！因为 $V_{\text{out2}} > V_{\text{out1}}$，$M_4$ 仍经 $R_1$ 向 $M_1$ 提供一股分流电流 $I_{R1} = I_{D4}$（与 $M_3$ 共同满足 $I_{D3} + I_{D4} = I_{SS}$），输出差压稳定钳位在负值平台：
+                  $$V_{\text{out}} = V_{\text{out1}} - V_{\text{out2}} = -I_{R1} R_1 = -\big(|V_{GS3}| - |V_{GS4}|\big)$$
+                </li>
+                <li><strong>区域 ②：$\Delta V_{\text{in1}} < V_{\text{id}} \le V_{DD}$（平台轻微向下倾斜）</strong>：
+                  $V_{\text{in1}}$ 继续升高至 $V_{DD}$ 时，共源节点 $V_P = V_{\text{in1}} - V_{GS1}$ 跟随抬升，尾电流源 $M_5$ 受沟道长度调制效应（$\lambda_5 \neq 0$）影响使 $I_{D5}$ 略有增大，因此输出幅值 $|V_{\text{out}}|$ 略微增大，负向平台呈现<strong>极其轻微的向下微斜</strong>。（即使极高 $V_{\text{in1}}$ 下 $M_1$ 进入线性区，总电流仍受 $M_5$ 钳制，曲线维持在该平台上。）</li>
+              </ol>
             </div>
             <div class="svg-box" style="margin: 0;">
-              <svg viewBox="0 0 360 220" width="350" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
+              <svg viewBox="0 0 380 245" width="365" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
                 <defs>
                   <marker id="a16" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                     <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
                   </marker>
                 </defs>
+                <text x="190" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">小问 (a)：差动传输特性 V<tspan dy="2" font-size="8.5">out</tspan><tspan dy="-2"> vs. V</tspan><tspan dy="2" font-size="8.5">id</tspan></text>
                 <!-- axes -->
-                <line x1="20" y1="110" x2="342" y2="110" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
-                <line x1="180" y1="206" x2="180" y2="16" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
-                <text x="188" y="24" font-size="13" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">out</tspan></text>
-                <text x="344" y="104" text-anchor="end" font-size="12" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">id</tspan></text>
+                <line x1="20" y1="125" x2="360" y2="125" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
+                <line x1="190" y1="226" x2="190" y2="30" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
+                <text x="198" y="38" font-size="12.5" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">out</tspan></text>
+                <text x="362" y="119" text-anchor="end" font-size="12" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">id</tspan></text>
                 <!-- guides -->
-                <line x1="242" y1="110" x2="242" y2="174" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
-                <line x1="118" y1="46" x2="118" y2="110" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
+                <line x1="256" y1="125" x2="256" y2="192" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
+                <line x1="124" y1="58" x2="124" y2="125" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
                 <!-- odd symmetric curve -->
-                <path d="M 38 41 L 118 46 C 148 52, 164 82, 180 110 C 196 138, 212 168, 242 174 L 322 179" fill="none" stroke="#1d4ed8" stroke-width="2.6" />
-                <circle cx="242" cy="174" r="3.2" fill="#be123c" />
-                <text x="242" y="99" text-anchor="middle" font-size="10.5" font-weight="600" fill="#be123c">+ΔV<tspan dy="2" font-size="8">in1</tspan></text>
-                <text x="118" y="124" text-anchor="middle" font-size="10.5" fill="#64748b">−ΔV<tspan dy="2" font-size="8">in1</tspan></text>
-                <text x="282" y="164" text-anchor="middle" font-size="10.5" fill="#475569">M<tspan dy="2" font-size="8">2</tspan><tspan dy="-2"> 截止，平台微倾</tspan></text>
-                <text x="322" y="124" text-anchor="middle" font-size="10.5" fill="#475569">+V<tspan dy="2" font-size="8">DD</tspan></text>
-                <text x="38" y="124" text-anchor="middle" font-size="10.5" fill="#475569">−V<tspan dy="2" font-size="8">DD</tspan></text>
+                <path d="M 38 52 L 124 58 C 156 64, 173 95, 190 125 C 207 155, 224 186, 256 192 L 342 198" fill="none" stroke="#1d4ed8" stroke-width="2.6" />
+                <circle cx="256" cy="192" r="3.4" fill="#be123c" />
+                <circle cx="124" cy="58" r="3" fill="#64748b" />
+                <!-- annotations -->
+                <text x="262" y="108" text-anchor="middle" font-size="10" font-weight="600" fill="#be123c">+√2(V<tspan dy="2" font-size="7.5">GS1,2</tspan><tspan dy="-2">−V</tspan><tspan dy="2" font-size="7.5">TH,n</tspan><tspan dy="-2">)</tspan></text>
+                <text x="124" y="140" text-anchor="middle" font-size="10" fill="#64748b">−ΔV<tspan dy="2" font-size="7.5">in1</tspan></text>
+                <text x="298" y="182" text-anchor="middle" font-size="10" fill="#be123c">M<tspan dy="2" font-size="7.5">2</tspan><tspan dy="-2"> 关断</tspan></text>
+                <text x="300" y="213" text-anchor="middle" font-size="10" fill="#475569">λ<tspan dy="2" font-size="7.5">5</tspan><tspan dy="-2"> 致平台微倾</tspan></text>
+                <text x="86" y="45" text-anchor="middle" font-size="10" fill="#475569">M<tspan dy="2" font-size="7.5">1</tspan><tspan dy="-2"> 关断（奇对称）</tspan></text>
+                <text x="342" y="140" text-anchor="middle" font-size="10.5" fill="#475569">+V<tspan dy="2" font-size="8">DD</tspan></text>
+                <text x="38" y="140" text-anchor="middle" font-size="10.5" fill="#475569">−V<tspan dy="2" font-size="8">DD</tspan></text>
               </svg>
+              <div class="fig-caption">注：教材参考答案仅画出 $V_{\text{id}} \ge 0$ 右半支，完整差动扫掠呈原点奇对称</div>
             </div>
           </div>
         </div>
 
-        <!-- 4.16(a) - (b) -->
+        <!-- 4.16 - Subquestion (b): Common-mode -->
         <div class="sub-card">
           <div class="sub-card-head">
-            <span class="sub-badge">图 4.38(b)</span>
-            <span class="sub-card-title">源极退化 PMOS 共源共栅负载（高增益型）</span>
+            <span class="sub-badge">小问 (b)</span>
+            <span class="sub-card-title">共模输入：$V_{\text{in1}} = V_{\text{in2}} = V_{\text{in,CM}}$ 从 $0$ 变化到 $V_{DD}$</span>
           </div>
           <div class="two-col">
             <div>
-              <ul>
-                <li><strong>原点附近（极陡峭）</strong>：负载阻抗高达 $g_{m3} r_{o3} R_1$，差动增益 $|A_v| \approx g_{m1}(r_{o1} \| g_{m3} r_{o3} R_1)$ 极大，因此极小的 $V_{\text{id}}$ 就会使 $V_{\text{out}}$ 剧烈跳变！</li>
-                <li><strong>提前钳位</strong>：早在 $M_2$ 完全关断之前，$V_{\text{out1}}$ 已迅速跌至低位迫使 $M_1$ 进入线性区（最低逼近 $V_{ov5}$），同时 $V_{\text{out2}}$ 迅速升高迫使 $M_4$ 进入线性区并逼近 $V_{DD}$。</li>
-                <li><strong>极限平台</strong>：曲线呈现近乎“阶跃型（tanh 极陡）”的深饱和平台，最大输出幅值接近 $\pm(V_{DD} - V_{\text{out,min}})$，是五个电路中<strong>过零最陡、摆幅最大</strong>的一个。</li>
-              </ul>
-            </div>
-            <div class="svg-box" style="margin: 0;">
-              <svg viewBox="0 0 360 220" width="350" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
-                <line x1="20" y1="110" x2="342" y2="110" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
-                <line x1="180" y1="206" x2="180" y2="16" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
-                <text x="188" y="24" font-size="13" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">out</tspan></text>
-                <text x="344" y="104" text-anchor="end" font-size="12" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">id</tspan></text>
-                <!-- very steep curve -->
-                <path d="M 38 30 L 160 32 C 172 34, 176 70, 180 110 C 184 150, 188 186, 200 188 L 322 190" fill="none" stroke="#0f766e" stroke-width="2.6" />
-                <text x="262" y="176" text-anchor="middle" font-size="10.5" fill="#0f766e">高增益陡降 → M<tspan dy="2" font-size="8">1</tspan><tspan dy="-2">, M</tspan><tspan dy="2" font-size="8">4</tspan><tspan dy="-2"> 进线性区钳位</tspan></text>
-                <text x="322" y="124" text-anchor="middle" font-size="10.5" fill="#475569">+V<tspan dy="2" font-size="8">DD</tspan></text>
-                <text x="38" y="124" text-anchor="middle" font-size="10.5" fill="#475569">−V<tspan dy="2" font-size="8">DD</tspan></text>
-              </svg>
-            </div>
-          </div>
-        </div>
-
-        <!-- 4.16(a) - (c) -->
-        <div class="sub-card">
-          <div class="sub-card-head">
-            <span class="sub-badge">图 4.38(c)</span>
-            <span class="sub-card-title">PMOS 电流源负载 + 输出端跨接电阻 $R_1$</span>
-          </div>
-          <div class="two-col">
-            <div>
-              <ul>
-                <li><strong>工作原理</strong>：$M_3, M_4$ 提供恒定上拉电流（对称偏置时为 $I_{SS}/2$）。输入差动不平衡时，电流差 $\Delta I = \frac{I_{D1}-I_{D2}}{2}$ 全部从右侧经 $R_1$ 流向左侧，故在晶体管饱和范围内满足：
-                  $$V_{\text{out}} = V_{\text{out1}} - V_{\text{out2}} = -\Delta I \cdot R_1 = -\frac{I_{D1} - I_{D2}}{2} R_1$$
+              <p>因电路严格对称且 $V_{\text{in1}} = V_{\text{in2}} = V_{\text{in,CM}}$（参考答案记作 $V_{ic}$），必有 $V_{\text{out1}} = V_{\text{out2}}$、$I_{R1} = 0$（$R_1$ 相当于开路），故<strong>差动输出恒为零</strong>（$V_{\text{out}} = V_{\text{out1}} - V_{\text{out2}} \equiv 0$）。下面给出拉扎维参考答案所关注的<strong>单端输出 $V_{\text{out1}} = V_{\text{out2}}$</strong> 随 $V_{\text{in,CM}}$ 变化的三个区域：</p>
+              <ol>
+                <li><strong>区域 ①：$0 \le V_{\text{in,CM}} \le V_{TH,n}$（$M_1, M_2$ 截止）</strong>：
+                  $M_1, M_2$ 无法导通，故 $I_{D1} = I_{D2} = I_{D5} = 0$，$V_P = 0$（$M_5$ 处于无电流的深线性区）。二极管连接的 $M_3, M_4$ 电流为 $0$，停在导通临界边缘 $|V_{GS3,4}| = |V_{TH,p}|$，因此单端输出保持水平：
+                  $$V_{\text{out1}} = V_{\text{out2}} = V_{DD} - |V_{TH,p}|$$
                 </li>
-                <li><strong>中心斜率</strong>：$A_v = -g_{m1}(r_{o1} \| r_{o3} \| R_1/2)$，通常比 (b) 缓、比 (a) 陡。</li>
-                <li><strong>平台限幅</strong>：若 $R_1$ 较小，在 $V_{\text{id}} = \Delta V_{\text{in1}}$ 处 $M_2$ 关断，输出稳定在 $-\frac{I_{SS}}{2} R_1$；若 $R_1$ 较大，则在到达 $\Delta V_{\text{in1}}$ 前 $M_1$ 或 $M_4$ 已先进入线性区并钳位（曲线平滑饱和）。</li>
-              </ul>
+                <li><strong>区域 ②：$V_{TH,n} < V_{\text{in,CM}} < V_{GS1} + (V_{GS5} - V_{TH,n})$（$M_1, M_2$ 导通，$M_5$ 在线性区）</strong>：
+                  $V_{\text{in,CM}}$ 刚超过 $V_{TH,n}$ 后 $M_1, M_2$ 开始导通，但共源节点电位 $V_P$ 尚低于 $M_5$ 的过驱动电压 $V_{ov5} = V_{GS5} - V_{TH,n}$，故尾管 $M_5$ 工作在<strong>线性区</strong>（等效电阻）。随 $V_{\text{in,CM}}$ 升高，$V_P$ 升高、尾电流 $I_{D5}$ 从 $0$ 平滑增大至 $I_{SS}$，每支路电流 $I_{D3} = I_{D4} = I_{D5}/2$ 同步增大，导致 $|V_{GS3,4}| = |V_{TH,p}| + \sqrt{\frac{I_{D5}}{\mu_p C_{ox}(W/L)_{3,4}}}$ 增大，单端输出 $V_{\text{out1,2}} = V_{DD} - |V_{GS3,4}|$ 随之<strong>平滑下降</strong>。
+                </li>
+                <li><strong>区域 ③：$V_{GS1} + (V_{GS5} - V_{TH,n}) \le V_{\text{in,CM}} \le V_{DD}$（$M_5$ 进入饱和区）</strong>：
+                  当 $V_P = V_{\text{in,CM}} - V_{GS1}$ 达到 $V_{ov5}$ 时，$M_5$ 进入饱和区并提供近似恒定的尾电流 $I_{SS}$（两支路各分得 $I_{SS}/2$），单端输出进入近似水平平台：
+                  $$V_{\text{out1}} = V_{\text{out2}} = V_{DD} - |V_{GS3}|_{I_{SS}/2} = V_{DD} - |V_{TH,p}| - \sqrt{\frac{I_{SS}}{\mu_p C_{ox}(W/L)_{3,4}}}$$
+                  随 $V_{\text{in,CM}}$ 继续增大，$V_P$ 上升导致 $M_5$ 因沟道长度调制效应（$\lambda_5 \neq 0$）电流微增，故平台呈极其轻微的向下倾斜。
+                </li>
+              </ol>
             </div>
             <div class="svg-box" style="margin: 0;">
-              <svg viewBox="0 0 360 220" width="350" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
-                <line x1="20" y1="110" x2="342" y2="110" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
-                <line x1="180" y1="206" x2="180" y2="16" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
-                <text x="188" y="24" font-size="13" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">out</tspan></text>
-                <text x="344" y="104" text-anchor="end" font-size="12" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">id</tspan></text>
-                <!-- moderate-steep curve -->
-                <path d="M 38 38 L 136 42 C 158 46, 170 76, 180 110 C 190 144, 202 174, 224 178 L 322 182" fill="none" stroke="#2563eb" stroke-width="2.6" />
-                <text x="270" y="168" text-anchor="middle" font-size="10.5" fill="#475569">−(I<tspan dy="2" font-size="8">SS</tspan><tspan dy="-2">/2)R</tspan><tspan dy="2" font-size="8">1</tspan><tspan dy="-2"> 或线性区钳位</tspan></text>
-                <text x="322" y="124" text-anchor="middle" font-size="10.5" fill="#475569">+V<tspan dy="2" font-size="8">DD</tspan></text>
-                <text x="38" y="124" text-anchor="middle" font-size="10.5" fill="#475569">−V<tspan dy="2" font-size="8">DD</tspan></text>
-              </svg>
-            </div>
-          </div>
-        </div>
+              <svg viewBox="0 0 380 250" width="365" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
+                <defs>
+                  <marker id="a16b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+                  </marker>
+                  <marker id="a16blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8" />
+                  </marker>
+                </defs>
+                <text x="190" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">小问 (b)：共模特性 V<tspan dy="2" font-size="8.5">out1,2</tspan><tspan dy="-2"> vs. V</tspan><tspan dy="2" font-size="8.5">in,CM</tspan></text>
+                <!-- axes -->
+                <line x1="78" y1="200" x2="362" y2="200" stroke="#334155" stroke-width="1.5" marker-end="url(#a16b)" />
+                <line x1="88" y1="210" x2="88" y2="30" stroke="#334155" stroke-width="1.5" marker-end="url(#a16b)" />
+                <text x="96" y="38" font-size="12" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="8.5">out1,2</tspan></text>
+                <text x="364" y="192" text-anchor="end" font-size="11.5" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="8.5">in,CM</tspan></text>
 
-        <!-- 4.16(a) - (d) -->
-        <div class="sub-card">
-          <div class="sub-card-head">
-            <span class="sub-badge">图 4.38(d)</span>
-            <span class="sub-card-title">自偏置共模反馈（$R_1, R_2$ 中点接 $M_3, M_4$ 栅极）</span>
-          </div>
-          <div class="two-col">
-            <div>
-              <ul>
-                <li><strong>精巧机制</strong>：$R_1 = R_2$ 串联在两输出端之间，其中点电位恰好是<strong>输出共模电平</strong> $\frac{V_{\text{out1}} + V_{\text{out2}}}{2}$！将其接至 $M_3, M_4$ 公共栅极，构成自动共模负反馈，使 $M_3, M_4$ 的总电流自动锁定等于 $I_{SS}$（平衡时 $I_{D3}=I_{D4}=I_{SS}/2$），完美解决了 (c) 的共模偏置敏感问题。</li>
-                <li><strong>差动大信号响应</strong>：对纯差动信号，中点电位近似不变（虚地），$M_3, M_4$ 相当于恒流源，电流差 $\Delta I = \frac{I_{D1}-I_{D2}}{2}$ 流经总电阻 $R_1 + R_2 = 2R_1$，得到 $V_{\text{out}} = -(I_{D1}-I_{D2}) R_1$。</li>
-                <li><strong>拐点与平台</strong>：斜率为 $-g_{m1}(r_{o1} \| r_{o3} \| R_1)$；在 $V_{\text{id}} = \Delta V_{\text{in1}}$ 处 $M_2$ 关断，若器件未进线性区，输出钳位在 $\approx -I_{SS} R_1$（若 $I_{SS} R_1$ 过大则由 $M_1/M_4$ 线性区限幅）。</li>
-              </ul>
-            </div>
-            <div class="svg-box" style="margin: 0;">
-              <svg viewBox="0 0 360 220" width="350" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
-                <line x1="20" y1="110" x2="342" y2="110" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
-                <line x1="180" y1="206" x2="180" y2="16" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
-                <text x="188" y="24" font-size="13" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">out</tspan></text>
-                <text x="344" y="104" text-anchor="end" font-size="12" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">id</tspan></text>
-                <line x1="238" y1="110" x2="238" y2="178" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
-                <line x1="122" y1="42" x2="122" y2="110" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
-                <path d="M 38 38 L 122 42 C 152 48, 166 78, 180 110 C 194 142, 208 172, 238 178 L 322 182" fill="none" stroke="#7c3aed" stroke-width="2.6" />
-                <circle cx="238" cy="178" r="3.2" fill="#be123c" />
-                <text x="238" y="99" text-anchor="middle" font-size="10.5" font-weight="600" fill="#be123c">+ΔV<tspan dy="2" font-size="8">in1</tspan></text>
-                <text x="278" y="166" text-anchor="middle" font-size="10.5" fill="#475569">≈ −I<tspan dy="2" font-size="8">SS</tspan><tspan dy="-2">R</tspan><tspan dy="2" font-size="8">1</tspan><tspan dy="-2"> (M</tspan><tspan dy="2" font-size="8">2</tspan><tspan dy="-2">截止)</tspan></text>
-                <text x="322" y="124" text-anchor="middle" font-size="10.5" fill="#475569">+V<tspan dy="2" font-size="8">DD</tspan></text>
-                <text x="38" y="124" text-anchor="middle" font-size="10.5" fill="#475569">−V<tspan dy="2" font-size="8">DD</tspan></text>
-              </svg>
-            </div>
-          </div>
-        </div>
+                <!-- Horizontal guides -->
+                <line x1="84" y1="62" x2="152" y2="62" stroke="#94a3b8" stroke-dasharray="3,3" stroke-width="1" />
+                <line x1="84" y1="150" x2="215" y2="150" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
+                <!-- Vertical guides -->
+                <line x1="152" y1="62" x2="152" y2="200" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
+                <line x1="215" y1="150" x2="215" y2="200" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
+                <line x1="338" y1="157" x2="338" y2="200" stroke="#cbd5e1" stroke-dasharray="3,3" stroke-width="1" />
 
-        <!-- 4.16(a) - (e) -->
-        <div class="sub-card">
-          <div class="sub-card-head">
-            <span class="sub-badge">图 4.38(e)</span>
-            <span class="sub-card-title">电阻串接于漏-栅回路的修正二极管负载（重点辨析！）</span>
-          </div>
-          <div class="two-col">
-            <div>
-              <p>左支路中 $I_{D3} = I_{D1}$，且 $M_3$ 栅极接在 $R_1$ 下端（$M_1$ 漏极），因此单端输出可直接写出精确大信号方程：</p>
-              <div class="formula-block" style="padding: 6px 10px;">
-                $$V_{\text{out1}} = V_{G3} + I_{D1} R_1 = V_{DD} - |V_{TH,p}| - \sqrt{\frac{2 I_{D1}}{\mu_p C_{ox} (W/L)_3}} + I_{D1} R_1$$
-              </div>
-              <ul>
-                <li><strong>关键物理竞争</strong>：当 $I_{D1}$ 增大时，$-|V_{ov3}|$ 把 $V_{\text{out1}}$ 往<strong>下</strong>拉，而 $+I_{D1} R_1$ 把 $V_{\text{out1}}$ 往<strong>上</strong>顶！求导得 $\frac{d V_{\text{out1}}}{d I_{D1}} = -\frac{1}{g_{m3}} + R_1$。</li>
-                <li><strong>常规情况（$g_{m3} R_1 < 1$，实线，教材默认）</strong>：下拉占优，$V_{\text{out}}$ 随 $V_{\text{id}}$ 增大单调下降，直至 $V_{\text{id}} = \Delta V_{\text{in1}}$ 处 $M_2$ 关断，进入平台 $V_{\text{out}} = I_{SS} R_1 - \sqrt{\frac{2 I_{SS}}{\mu_p C_{ox}(W/L)_3}}$。</li>
-                <li><strong>大电阻情况（$g_{m3} R_1 > 1$，虚线补充）</strong>：上顶压降反超，原点斜率变为<strong>正值</strong>（同相放大）！</li>
-              </ul>
-            </div>
-            <div class="svg-box" style="margin: 0;">
-              <svg viewBox="0 0 360 225" width="350" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, sans-serif">
-                <line x1="20" y1="110" x2="342" y2="110" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
-                <line x1="180" y1="210" x2="180" y2="16" stroke="#334155" stroke-width="1.5" marker-end="url(#a16)" />
-                <text x="188" y="24" font-size="13" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">out</tspan></text>
-                <text x="344" y="104" text-anchor="end" font-size="12" font-weight="700" fill="#0f172a">V<tspan dy="3" font-size="9">id</tspan></text>
-                <line x1="242" y1="110" x2="242" y2="170" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
-                <line x1="118" y1="50" x2="118" y2="110" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.2" />
-                <!-- Standard case gm3*R1 < 1 -->
-                <path d="M 38 46 L 118 50 C 148 58, 165 86, 180 110 C 195 134, 212 162, 242 170 L 322 174" fill="none" stroke="#1d4ed8" stroke-width="2.6" />
-                <!-- Large R1 case gm3*R1 > 1 (dashed) -->
-                <path d="M 38 152 L 118 148 C 148 142, 165 126, 180 110 C 195 94, 212 78, 242 72 L 322 68" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5,4" />
-                <circle cx="242" cy="170" r="3.2" fill="#be123c" />
-                <text x="242" y="100" text-anchor="middle" font-size="10.5" font-weight="600" fill="#be123c">+ΔV<tspan dy="2" font-size="8">in1</tspan></text>
-                <text x="275" y="188" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1d4ed8">g<tspan dy="2" font-size="8">m3</tspan><tspan dy="-2">R</tspan><tspan dy="2" font-size="8">1</tspan><tspan dy="-2"> &lt; 1（常规反相）</tspan></text>
-                <text x="275" y="58" text-anchor="middle" font-size="10" fill="#b45309">若 g<tspan dy="2" font-size="8">m3</tspan><tspan dy="-2">R</tspan><tspan dy="2" font-size="8">1</tspan><tspan dy="-2"> &gt; 1（同相）</tspan></text>
+                <!-- Vout1,2 curve -->
+                <path d="M 88 62 L 152 62 C 174 64, 190 138, 215 150 L 338 157" fill="none" stroke="#0f766e" stroke-width="2.7" />
+                <!-- Differential Vout = 0 highlight -->
+                <line x1="88" y1="200" x2="338" y2="200" stroke="#be123c" stroke-width="2" stroke-dasharray="6,4" />
+                <circle cx="152" cy="62" r="3.2" fill="#0f766e" />
+                <circle cx="215" cy="150" r="3.2" fill="#be123c" />
+
+                <!-- Y labels -->
+                <text x="82" y="66" text-anchor="end" font-size="10.2" font-weight="600" fill="#0f172a">V<tspan dy="2" font-size="7.5">DD</tspan><tspan dy="-2">−|V</tspan><tspan dy="2" font-size="7.5">TH,p</tspan><tspan dy="-2">|</tspan></text>
+                <text x="82" y="154" text-anchor="end" font-size="10.2" font-weight="600" fill="#0f172a">V<tspan dy="2" font-size="7.5">DD</tspan><tspan dy="-2">−|V</tspan><tspan dy="2" font-size="7.5">GS3</tspan><tspan dy="-2">|</tspan></text>
+                <text x="82" y="204" text-anchor="end" font-size="10" fill="#475569">0</text>
+
+                <!-- X labels -->
+                <text x="152" y="216" text-anchor="middle" font-size="10" font-weight="600" fill="#0f172a">V<tspan dy="2" font-size="7.5">TH,n</tspan></text>
+                <text x="230" y="232" text-anchor="middle" font-size="9.5" font-weight="600" fill="#be123c">V<tspan dy="2" font-size="7.5">GS1</tspan><tspan dy="-2">+(V</tspan><tspan dy="2" font-size="7.5">GS5</tspan><tspan dy="-2">−V</tspan><tspan dy="2" font-size="7.5">TH,n</tspan><tspan dy="-2">)</tspan></text>
+                <line x1="215" y1="202" x2="215" y2="220" stroke="#be123c" stroke-width="1" />
+                <text x="338" y="216" text-anchor="middle" font-size="10.5" fill="#475569">V<tspan dy="2" font-size="7.5">DD</tspan></text>
+
+                <!-- Region annotations -->
+                <text x="120" y="52" text-anchor="middle" font-size="9.5" fill="#475569">M<tspan dy="2" font-size="7">1,2</tspan><tspan dy="-2"> 截止</tspan></text>
+                <text x="255" y="90" text-anchor="middle" font-size="9.8" fill="#1d4ed8">M<tspan dy="2" font-size="7">1,2</tspan><tspan dy="-2"> 导通</tspan></text>
+                <text x="255" y="104" text-anchor="middle" font-size="9.8" fill="#1d4ed8">M<tspan dy="2" font-size="7">5</tspan><tspan dy="-2"> 线性区</tspan></text>
+                <path d="M 218 96 L 186 106" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#a16blue)" />
+                <text x="282" y="143" text-anchor="middle" font-size="9.8" fill="#0f766e">M<tspan dy="2" font-size="7">5</tspan><tspan dy="-2"> 饱和，λ</tspan><tspan dy="2" font-size="7">5</tspan><tspan dy="-2"> 致微倾</tspan></text>
+                <text x="280" y="191" text-anchor="middle" font-size="9.5" font-weight="600" fill="#be123c">差动输出 V<tspan dy="2" font-size="7">out</tspan><tspan dy="-2"> ≡ 0</tspan></text>
               </svg>
+              <div class="fig-caption">实线：单端输出 $V_{\text{out1,2}}$；红色虚线：差动输出 $V_{\text{out}} = V_{\text{out1}} - V_{\text{out2}} \equiv 0$</div>
             </div>
+          </div>
+
+          <div class="pitfall" style="margin-bottom: 0;">
+            <strong class="box-title">细节补充 &amp; 核对拉扎维手写参考答案的 2 处小笔误</strong>
+            <ul style="margin-bottom: 0;">
+              <li><strong>高共模下 $M_1, M_2$ 进入线性区时，平台为何不翘起？</strong>当 $V_{\text{in,CM}} > V_{DD} - |V_{GS3}|_{I_{SS}/2} + V_{TH,n}$ 时，$M_1, M_2$ 确实会进入线性区；但只要尾电流源 $M_5$ 仍保持饱和且电路左右完全对称，两支路电流仍被迫平分 $I_{D5}/2$，所以 $V_{\text{out1,2}} = V_{DD} - |V_{GS3}|_{I_{D5}/2}$ 依然稳定在该平台上（不会上翘）。</li>
+              <li><strong>手写参考答案勘误</strong>：原版拉扎维手写习题解答在区域 ② 旁误写成了 “<em>M<sub>1</sub> &amp; M<sub>2</sub> turn of, but M<sub>5</sub> in triode</em>”（显然是 “<strong>turn on</strong>” 的笔误——导通后电流才开始下降）；另外其纵轴简写 $V_{DD} - V_{GS3}$ 实指绝对值 $V_{DD} - |V_{GS3}|$。</li>
+            </ul>
           </div>
         </div>
 
@@ -1384,8 +1352,13 @@
       </div>
 
       <div class="fig-wrap">
+        <img src="images/ch4_4.16_4.18_图4.38.png" alt="图 4.38" class="lg" />
+        <div class="fig-caption">教材原图 4.38（第 109 页，共 5 个对称电路）</div>
+      </div>
+
+      <div class="fig-wrap">
         <img src="images/ch4_4.18_图4.39.png" alt="图 4.39" class="lg" />
-        <div class="fig-caption">教材原图 4.39（第 110 页，共 3 个电路；图 4.38 见上题）</div>
+        <div class="fig-caption">教材原图 4.39（第 110 页，共 3 个对称电路）</div>
       </div>
 
       <div class="intuition">
