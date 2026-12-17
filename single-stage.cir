@@ -1,0 +1,27 @@
+PMOS common-source amplifier with NMOS mirror, 3.3 V
+* Run: ngspice -b single-stage.cir
+* W in um, chosen for ID=100u at Vout=1.65V. Bulk tied to source.
+Vdd dd 0 3.3
+I1 dd ref 100u
+Vs in 0 dc 2.295 ac 1
+M1 ref ref 0 0 nch w=7.6904590u l=0.5u
+M2 out ref 0 0 nch w=7.2283714u l=0.5u
+M3 out in dd dd pch w=26.3106589u l=0.5u
+.model nch nmos (level=1 kp=190u vto=0.7 lambda=0.1 gamma=0)
+.model pch pmos (level=1 kp=68u vto=-0.8 lambda=0.2 gamma=0)
+.options reltol=1e-8 abstol=1e-14 vntol=1e-9
+.control
+op
+print v(ref) v(out) @m2[id] @m3[id] @m3[gm] @m2[gds] @m3[gds]
+ac lin 1 1 1
+print real(v(out)) db(v(out))
+dc Vs 2.23 2.35 0.000001
+* M2 boundary: Vout=Vref-Vtn. M3 boundary: Vout=Vin+|Vtp|.
+let margin3 = v(out)-v(in)-0.8
+meas dc upper find v(out) when margin3=0
+meas dc lower find v(out) when v(out)=0.25
+meas dc gate_hi when v(out)=0.55
+meas dc gate_lo when v(out)=2.75
+quit
+.endc
+.end

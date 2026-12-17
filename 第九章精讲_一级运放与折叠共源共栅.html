@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第九章精讲 · 运算放大器</title>
+  <link rel="stylesheet" href="assets/katex/katex.min.css" />
+  <script defer src="assets/katex/katex.min.js"></script>
+  <script defer src="assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+  <link rel="stylesheet" href="assets/lecture.css">
+</head>
+<body class="lecture">
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html"><span>← 目录</span><span class="brand-badge">第九章精讲 · 运算放大器</span></a>
+    <nav class="nav-links">
+      <a href="#lec1">① 指标</a>
+      <a href="#lec2">② 一级运放</a>
+      <a href="#lec3">③ 套筒式</a>
+      <a href="#lec4">④ 折叠式</a>
+      <a href="#lec5">⑤ 设计</a>
+      <a class="hw-link" href="第九章作业解答.html">配套作业 →</a>
+      <button class="print-btn" onclick="window.print()">打印 / PDF</button>
+    </nav>
+  </div>
+</header>
+<main class="container">
+<section class="hero"><h1>第九章精讲　从闭环精度到折叠式共源共栅运放</h1>
+<p>把第五章的电流镜接到差动对上，怎样同时获得高增益和足够的输出摆幅？沿着教材图 9.1 至 9.19 逐步改电路，用习题 9.2 和 9.3 检查每一步的得失。点击电路图可放大查看。</p>
+<div class="hero-meta"><span class="hero-pill">Razavi 第一版 · 第 239–252 页</span><span class="hero-pill">§9.1 概述 ～ §9.2 一级运放</span><span class="hero-pill">例 9.1–9.6</span><span class="hero-pill">2 个互动实验 · 5 道自测</span></div></section>
+<nav class="roadmap" aria-label="学习路线">
+<a class="road-step" href="#lec1"><span class="road-num">第一讲 · §9.1</span><div class="road-title">闭环精度与速度</div><div class="road-desc">闭环放大 10 倍，为什么要开环放大约 1000 倍？</div></a>
+<a class="road-step" href="#lec2"><span class="road-num">第二讲 · §9.2</span><div class="road-title">简单一级运放</div><div class="road-desc">追踪两股信号电流，算清缓冲器的输入范围与输出阻抗。</div></a>
+<a class="road-step" href="#lec3"><span class="road-num">第三讲 · §9.2 · 习题 9.2</span><div class="road-title">套筒式共源共栅</div><div class="road-desc">输出接回输入后，哪只管子先退出饱和？</div></a>
+<a class="road-step" href="#lec4"><span class="road-num">第四讲 · §9.2 · 图 9.13</span><div class="road-title">折叠支路的电流</div><div class="road-desc">顺着节点 X 写电流方程，从半边电路推到式 (9.12)。</div></a>
+<a class="road-step" href="#lec5"><span class="road-num">第五讲 · §9.2 · 习题 9.3</span><div class="road-title">从指标到尺寸</div><div class="road-desc">分配 6 mW 和 2.4 V，检查输入共模能否到地。</div></a>
+</nav>
+<article class="card" id="lec1">
+<div class="lec-header"><h2 class="lec-title"><span class="lec-num">第一讲</span> 开环增益多大才够？输出多久能稳定？</h2><span class="lec-tag">§9.1 · 第 239–243 页</span></div>
+<div class="teacher-say"><span class="teacher-label">老师开场白</span>假设你已经用两只电阻把增益设成 10。输入 100 mV，万用表读到的输出却只有 990 mV 左右。那少掉的 10 mV 在哪一步产生？先把运放两端那一点点电压差找出来。</div>
+<div class="two-col">
+<div>
+<h3>1. 先认识图 9.1 的三个部分</h3>
+<p>最下面的 $M_1,M_2$ 把差动电压变成两股反向变化的电流。中间的 $M_3,M_4$ 让输入管的漏压少动。上面的 $M_5$ 到 $M_8$ 提供高阻负载。输出取自上下两组管子的交界处。</p>
+<p>想把电流变化变成更大的电压变化，可以提高输入跨导 $G_m$，也可以提高输出电阻 $R_{\rm out}$。先记住这个乘积，后面每次改电路都来检查它。</p>
+<div class="formula-block">$$|A_0|=|G_m|R_{\rm out}$$</div>
+</div>
+<div class="fig-wrap"><a href="images/ch9_lec_图9.1.png" target="_blank" rel="noopener"><img src="images/ch9_lec_图9.1.png" alt="教材图 9.1 沿左支路自下向上读，右支路与它对称。" class="md"></a>
+<div class="fig-caption">图 9.1　沿左支路自下向上读，右支路与它对称。</div></div>
+</div>
+<h3>2. 有限开环增益怎样变成闭环误差？</h3>
+<div class="two-col-eq">
+<div class="fig-wrap"><a href="images/ch9_lec_图9.2.png" target="_blank" rel="noopener"><img src="images/ch9_lec_图9.2.png" alt="教材图 9.2 输出经电阻分压，回到反相输入端。" class="sm"></a>
+<div class="fig-caption">图 9.2　输出经电阻分压，回到反相输入端。</div></div>
+<div class="fig-wrap"><a href="images/ch9_lec_图9.3.png" target="_blank" rel="noopener"><img src="images/ch9_lec_图9.3.png" alt="教材图 9.3 开环共源级的增益随跨导和电阻变化。" class="sm"></a>
+<div class="fig-caption">图 9.3　开环共源级的增益随跨导和电阻变化。</div></div>
+</div>
+<p>图 9.2 里，令 $\beta=R_2/(R_1+R_2)$，则反相端电压为 $\beta V_o$。运放要维持非零输出，两输入端之间必须留有 $V_o/A_0$ 的差值。保留这个差值列方程，就能算出误差。</p>
+<div class="formula-block">$$V_o=A_0(V_i-\beta V_o)\quad\Longrightarrow\quad A_{\rm CL}=\frac{A_0}{1+\beta A_0}$$
+$$\varepsilon=\frac{1/\beta-A_{\rm CL}}{1/\beta}=\frac{1}{1+\beta A_0}$$</div>
+<div class="example-box"><div class="example-head"><span class="example-badge">例 9.1</span><span class="example-title">闭环增益为 10，允许相对误差 1%</span></div>
+<p>取 $\beta=0.1$。解 $1/(1+0.1A_0)\le0.01$，得 $A_0\ge990$。教材把 $1+\beta A_0$ 近似为 $\beta A_0$，于是设计值取约 $1000$，也就是 $60\,\mathrm{dB}$。</p>
+<p>代回 $A_0=1000$，闭环增益为 $1000/101$。输入 $100\,\mathrm{mV}$ 时，输出 $990.10\,\mathrm{mV}$，反馈电压 $99.01\,\mathrm{mV}$。两输入端差约 $0.99\,\mathrm{mV}$，乘以开环增益恰好得到输出。</p>
+</div>
+<h3>3. 时间要求怎样变成带宽要求？</h3>
+<div class="two-col-eq">
+<div class="fig-wrap"><a href="images/ch9_lec_图9.4.png" target="_blank" rel="noopener"><img src="images/ch9_lec_图9.4.png" alt="教材图 9.4 从低频增益下降 3 dB 的位置与单位增益交点。" class="sm"></a>
+<div class="fig-caption">图 9.4　从低频增益下降 3 dB 的位置与单位增益交点。</div></div>
+<div class="fig-wrap"><a href="images/ch9_lec_图9.5.png" target="_blank" rel="noopener"><img src="images/ch9_lec_图9.5.png" alt="教材图 9.5 小阶跃输入后，输出以指数规律接近终值。" class="sm"></a>
+<div class="fig-caption">图 9.5　小阶跃输入后，输出以指数规律接近终值。</div></div>
+</div>
+<p>取单极点开环模型 $A(s)=A_0/(1+s/\omega_0)$。仍把它放进刚才的反馈方程，分母常数项提出 $1+\beta A_0$，剩下的 $s$ 的系数就是闭环时间常数。</p>
+<div class="formula-block">$$A_{\rm CL}(s)=\frac{A_0/(1+\beta A_0)}{1+s/[(1+\beta A_0)\omega_0]}$$
+$$\tau=\frac{1}{(1+\beta A_0)\omega_0}\simeq\frac{1}{\beta\omega_u},\quad \omega_u\simeq A_0\omega_0$$</div>
+<div class="example-box"><div class="example-head"><span class="example-badge">例 9.2</span><span class="example-title">5 ns 内进入终值的 1% 误差带</span></div>
+<p>输出离最终值还差的比例为 $e^{-t/\tau}$。令它等于 $0.01$，得 $t_{1\%}=\tau\ln100=4.605\tau$。因此 $\tau\le1.086\,\mathrm{ns}$。仍按闭环 10 倍计算，</p>
+<div class="formula-block">$$\omega_u\gtrsim\frac{10\ln100}{5\,\mathrm{ns}}=9.21\times10^9\,\mathrm{rad/s},\quad f_u=\frac{\omega_u}{2\pi}\gtrsim1.47\,\mathrm{GHz}.$$</div>
+<p>这里用实际终值作参照。若要求相对理想输出的总误差小于 1%，还需给有限开环增益造成的静态误差留出份额。</p>
+</div>
+<h3>4. 读设计题时，把指标落实到管子上</h3>
+<div class="table-wrap"><table>
+<tr><th>指标</th><th>先问哪一个问题</th><th>在电路中检查什么</th></tr>
+<tr><td>大信号速度</td><td>输入突然增大时谁给负载充电？</td><td>最大充放电电流有限，$|dV_o/dt|\le I_{\max}/C_L$。</td></tr>
+<tr><td>输出摆幅与线性</td><td>输出靠近电源轨时谁先离开饱和？</td><td>分别检查上下限。即使还没到边界，跨导变化也会产生失真。</td></tr>
+<tr><td>噪声与失调</td><td>两端同电位时输出是否仍有误差？</td><td>区分随机噪声与器件失配引起的直流偏移。</td></tr>
+<tr><td>电源抑制</td><td>电源纹波从哪里进入输出？</td><td>追踪偏置节点和电流源的有限输出电阻。</td></tr>
+<tr><td>功耗</td><td>一共从电源取了多少电流？</td><td>沿电源引线计数，串联器件的电流只算一次。</td></tr>
+</table></div>
+<details class="quiz"><summary>随堂小测 1　保持单位增益频率不变，闭环增益由 10 改成 5，稳定时间怎样变化？</summary>
+<div class="quiz-ans">单极点、小信号且环路增益足够大时，$\beta$ 加倍，时间常数约减半，原来 5 ns 的过程约需 2.5 ns。大阶跃若受电流限制，不能直接套这个比例。</div></details>
+</article>
+<article class="card" id="lec2">
+<div class="lec-header"><h2 class="lec-title"><span class="lec-num">第二讲</span> 简单一级运放怎样把两股电流送到输出？</h2><span class="lec-tag">§9.2 · 第 243–244 页</span></div>
+<div class="teacher-say"><span class="teacher-label">老师开场白</span>看见“一级”，先找把电流变成电压的高阻输出节点。即使一条支路上竖着叠了好几只管子，只要信号电流一路送到同一个输出节点，仍可以是一级运放。</div>
+<div class="fig-wrap"><a href="images/ch9_lec_图9.6.png" target="_blank" rel="noopener"><img src="images/ch9_lec_图9.6.png" alt="教材图 9.6 左图以电流镜合并信号，右图保留两个输出节点。" class="md"></a>
+<div class="fig-caption">图 9.6　左图以电流镜合并信号，右图保留两个输出节点。</div></div>
+<h3>1. 为什么取单端输出也能得到完整的输入跨导？</h3>
+<p>对输入施加 $+v_{id}/2$ 和 $-v_{id}/2$，在对称静态点附近，尾节点近似交流地。左管多吸 $g_m v_{id}/2$，右管少吸同样的量。图 9.6(a) 中，左侧二极管连接的 PMOS 使右侧镜像管也多供给这份电流。</p>
+<div class="formula-block">$$i_{\rm out}=\underbrace{g_m v_{id}/2}_{\text{上拉增加}}-\underbrace{(-g_m v_{id}/2)}_{\text{下拉减少}}=g_m v_{id}$$</div>
+<p>图 9.6(b) 每端只有一半的电流变化，但两个输出反向摆动，做差又能恢复因子 2。两种接法低频增益量级相近。单端电流镜还有一个内部节点，它的电容会影响高频传输。</p>
+<div class="formula-block">$$R_o\simeq r_{on}\parallel r_{op},\qquad |A_0|\simeq g_m R_o,\qquad f_p\simeq\frac{1}{2\pi R_o C_L}$$</div>
+<div class="intuition"><strong class="box-title">把第五章和这一章接起来</strong>只增大 $R_o$ 会同时增大直流增益、降低输出极点频率。在负载电容主导时，二者乘积仍约为 $g_m/(2\pi C_L)$。这解释了为什么高直流增益不能单独保证快速稳定。</div>
+<div class="fig-wrap"><a href="images/ch9_lec_图9.7.png" target="_blank" rel="noopener"><img src="images/ch9_lec_图9.7.png" alt="教材图 9.7 把右侧输入端直接接到输出，形成单位增益缓冲器。" class="md"></a>
+<div class="fig-caption">图 9.7　把右侧输入端直接接到输出，形成单位增益缓冲器。</div></div>
+<div class="example-box"><div class="example-head"><span class="example-badge">例 9.3</span><span class="example-title">把两个输入端一起向上移动</span></div>
+<ol class="step-list">
+<li><strong>由低往高看。</strong> 尾电流源先要留出 $V_{\rm CS}$，再加输入管的 $V_{GS1}$。所以 $V_{i,\min}=V_{\rm CS}+V_{GS1}$。</li>
+<li><strong>从左支路找上限。</strong> 左输入管漏极在 $V_{DD}-|V_{GS3}|$。它必须高于 $V_i-V_{TH1}$，故 $V_{i,\max}=V_{DD}-|V_{GS3}|+V_{TH1}$。还需检查输出侧 PMOS 饱和。</li>
+<li><strong>代入教材数值。</strong> 阈值幅值均为 0.7 V，各过驱动和尾源所需余量均为 0.3 V。电源为 3 V，得到下限 $0.3+1.0=1.3$ V，上限 $3-1.0+0.7=2.7$ V。右侧 PMOS 在 2.7 V 也恰到边界。</li>
+</ol>
+</div>
+<h3>2. 开环输出电阻很大，接成缓冲器后为什么变小？</h3>
+<p>把外部输入交流接地，向输出注入测试电流 $i_t$，引起 $v_t$。反馈将 $v_t$ 送回右管栅极，产生抵消扰动的 $g_m v_t$。测试源还要负担原有的 $v_t/R_o$。</p>
+<div class="formula-block">$$i_t=\frac{v_t}{R_o}+g_m v_t\quad\Rightarrow\quad R_{\rm out,CL}=\frac{R_o}{1+g_mR_o}\simeq\frac1{g_m}.$$</div>
+<details class="quiz"><summary>随堂小测 2　若 $g_m=2\,\mathrm{mS}$、$R_o=50\,\mathrm{k\Omega}$，接成跟随器后输出电阻是多少？</summary>
+<div class="quiz-ans">环路增益为 100，故 $R_{\rm out,CL}=50000/101\approx495\,\Omega$，与 $1/g_m=500\,\Omega$ 很接近。习题 9.2(c) 要算开环增益，那里应使用开环输出电阻。</div></details>
+</article>
+<article class="card" id="lec3">
+<div class="lec-header"><h2 class="lec-title"><span class="lec-num">第三讲</span> 套筒式运放的高增益从哪里来？反馈线又限制了谁？</h2><span class="lec-tag">第 244–248 页 · 习题 9.2</span></div>
+<div class="teacher-say"><span class="teacher-label">老师开场白</span>先用手遮住图 9.9 右侧那根回线，看看输出向上走时，哪只 PMOS 先到边界。再把线接回来，输出同时也是输入管的栅压。现在还只需要查 PMOS 吗？</div>
+<div class="fig-wrap"><a href="images/ch9_lec_图9.8.png" target="_blank" rel="noopener"><img src="images/ch9_lec_图9.8.png" alt="教材图 9.8 左图通过级联镜取单端输出，右图为全差动套筒式。" class="lg"></a>
+<div class="fig-caption">图 9.8　左图通过级联镜取单端输出，右图为全差动套筒式。</div></div>
+<h3>1. 上下各叠一只管，输出电阻为什么会变大？</h3>
+<p>以右下两管为例。将输入和偏置交流接地，从输出加一个测试电压 $v_t$。若 $M_4$ 源极升高 $v_x$，它的 $v_{gs4}$ 就降低 $v_x$，抵消本来要增加的漏电流。略去体效应，流过两管的测试电流满足</p>
+<div class="formula-block">$$i_t=\frac{v_x}{r_{o2}}=\frac{v_t-v_x}{r_{o4}}-g_{m4}v_x$$
+$$R_\downarrow=\frac{v_t}{i_t}=r_{o4}+r_{o2}+g_{m4}r_{o4}r_{o2}\simeq g_{m4}r_{o4}r_{o2}.$$</div>
+<p>向上看同理。两条通路都接在输出节点，交流电源等效接地，所以两臂并联。某一臂阻抗特别高时，另一臂就决定了总增益的上限。</p>
+<div class="formula-block">$$|A_0|\simeq g_{m1}\big[(g_{m4}r_{o4}r_{o2})\parallel(g_{m6}r_{o6}r_{o8})\big]$$</div>
+<p>把 $V_{OV}$ 的幅值简记为 $u$。图 9.8(b) 下侧从地到输出要给尾源、输入管、共栅管留出压降，上侧还要给两只 PMOS 留出压降。假设内部偏置恰好用足余量，</p>
+<div class="formula-block">$$V_L=V_{\rm CS}+u_1+u_3,\quad V_H=V_{DD}-u_5-u_7,\quad V_{od,pp}=2(V_H-V_L).$$</div>
+<div class="intuition"><strong class="box-title">差动峰峰值里的 2 从哪里来？</strong>一个极端为左端 $V_H$、右端 $V_L$，另一个极端刚好相反。差动输出从 $-(V_H-V_L)$ 走到 $+(V_H-V_L)$。单端跟随器只有一个输出端，不能乘 2。</div>
+<h3>2. 图 9.9 的两条边界都由 NMOS 给出</h3>
+<div class="fig-wrap"><a href="images/ch9_9.2_图9.9.png" target="_blank" rel="noopener"><img src="images/ch9_9.2_图9.9.png" alt="教材图 9.9 沿反馈线找到 $M_2$ 栅极，再沿节点 $X$ 找到它的漏极。" class="lg"></a>
+<div class="fig-caption">图 9.9　沿反馈线找到 $M_2$ 栅极，再沿节点 $X$ 找到它的漏极。</div></div>
+<ol class="step-list">
+<li><strong>先找 $X$。</strong> 平衡时每边约流过 $I_{SS}/2$。给定电流和尺寸后，$V_{GS4}$ 近似固定，故 $V_X=V_b-V_{GS4}$。</li>
+<li><strong>输出往下。</strong> $M_4$ 必须有 $V_o-V_X\ge u_4$。代入 $X$，得到 $V_o\ge V_b-V_{TH4}$。</li>
+<li><strong>输出往上。</strong> $M_2$ 的漏极在 $X$，栅极却跟输出一起上升。由 $V_X\ge V_o-V_{TH2}$，得到 $V_o\le V_b-V_{GS4}+V_{TH2}$。</li>
+</ol>
+<div class="formula-block">$$V_b-V_{TH4}\le V_o\le V_b-V_{GS4}+V_{TH2}\quad\Rightarrow\quad \Delta V_o=V_{TH2}-u_4$$</div>
+<div class="example-box"><div class="example-head"><span class="example-badge">例 9.4</span><span class="example-title">把输入从低往高扫</span></div>
+<p>负反馈使 $V_o$ 近似跟随 $V_i$。低于下限，$M_4$ 进入线性区。进入窗口，$M_2,M_4$ 同时饱和，开环增益较高。越过上限，两边输入管 $M_1,M_2$ 进入线性区。窗口外跟随精度也下降，不能再强令 $V_i=V_o$。</p>
+</div>
+<h3>3. 用习题 9.2 的数据检查所有约束</h3>
+<p>沿用<a href="第九章作业解答.html#params">表 2.1</a>，电源 3 V，直流尺寸按平方律，算 $r_o$ 时计入 $\lambda$。题设体效应为零，$I_{SS}=1\,\mathrm{mA}$，$V_b=1.4\,\mathrm V$。四只 NMOS 的 $W/L=200$。</p>
+<div class="formula-block">$$u_n=\sqrt{\frac{2(0.5\,\mathrm{mA})}{134.23\,\mu\mathrm A/\mathrm V^2\times200}}=0.193\,\mathrm V,\qquad V_X=0.507\,\mathrm V$$</div>
+<strong>从左支路找最小宽度。</strong> $M_3$ 的漏极至少要有 $1.4-0.7=0.7$ V。两只二极管连接的 PMOS 各分到至多 $(3-0.7)/2=1.15$ V，扣去阈值后 $u_p\le0.35$ V。相同电流下，管子越窄，所需过驱动越大，所以用上限求最小宽度。
+<div class="formula-block">$$W_{p,\min}=\frac{2(0.5\,\mathrm{mA})\cdot0.5\,\mu\mathrm m}{38.35\,\mu\mathrm A/\mathrm V^2\cdot(0.35\,\mathrm V)^2}\simeq106.4\,\mu\mathrm m$$</div>
+<strong>回到右支路。</strong> 最小宽度下，$M_6$ 栅极为 0.7 V，允许输出升至 1.5 V。$M_2$ 只允许升至 $0.507+0.7=1.207$ V。取更紧的约束，图 9.9 的窗口是 $0.700$ 到 $1.207$ V，宽度为 $0.507$ V。
+<div class="pitfall"><strong class="box-title">为什么 0.700 V 要附带条件？</strong>这是题图按理想尾源、不限制尾节点电压得到的边界。若尾源接地且要求压降至少 $V_{\rm CS}$，还要满足 $V_o\simeq V_i\ge V_{GS1}+V_{\rm CS}$。取 $V_{\rm CS}=0.2$ V，实际下限会升到 1.093 V，只剩约 0.114 V。</div>
+<section class="lab-box">
+<div class="lab-head"><span class="lab-badge">互动实验 1</span><span class="lab-title">给尾电流源留多少压降？</span></div>
+<p>固定图 9.9 的偏置与尺寸。虚线标出原题理想尾源的下限。拖动滑块，观察实际尾源需要的最小压降怎样缩小绿色区间。即使取 0 V，接地尾源也不能接受负的漏极电位。</p>
+<div class="slider-row"><label for="bias">尾源最小压降</label><input id="bias" type="range" min="0" max="0.4" step="0.01" value="0.2"><output class="val-readout" for="bias"></output><button type="button">复位</button></div>
+<div class="svg-box"><svg viewBox="0 0 500 220" width="620" role="img" aria-label="给尾电流源留多少压降？"></svg></div>
+<div class="status-grid"><div class="stat-pill"><span class="stat-name">理想窗口宽度</span><strong class="stat-val"></strong></div><div class="stat-pill"><span class="stat-name">实际下限</span><strong class="stat-val"></strong></div><div class="stat-pill"><span class="stat-name">反馈上限</span><strong class="stat-val"></strong></div><div class="stat-pill"><span class="stat-name">可用宽度</span><strong class="stat-val"></strong></div></div>
+<div class="lab-comment" aria-live="polite"></div>
+</section>
+<h3>4. 算开环增益和热噪声时，先把反馈断开</h3>
+<p>按工作点线性化，$g_{mn}=2I_D/u_n=5.18\,\mathrm{mS}$，$g_{mp}=2.86\,\mathrm{mS}$。$r_{on}=20\,\mathrm{k\Omega}$，$r_{op}=10\,\mathrm{k\Omega}$。上臂电阻较小，增益主要受它限制。</p>
+<div class="formula-block">$$R_o\simeq2.07\,\mathrm{M\Omega}\parallel286\,\mathrm{k\Omega}\simeq251\,\mathrm{k\Omega}$$
+$$|A_0|\simeq5.18\,\mathrm{mS}\times251\,\mathrm{k\Omega}\simeq1300\quad(62.3\,\mathrm{dB})$$</div>
+<p>低频热噪声主要来自输入对 $M_1,M_2$ 与镜像对 $M_7,M_8$。共栅管的源端退化抑制了它们的输出噪声贡献。每管电流噪声功率谱密度近似 $4kT(2/3)g_m$。不相关的噪声先加功率，折回输入时除以 $G_m^2$，最后才开根号。</p>
+<div class="formula-block">$$S_{v_i}=\frac{4kT(2/3)(2g_{mn}+2g_{mp})}{g_{mn}^2},\qquad \sqrt{S_{v_i}}\approx2.57\,\mathrm{nV}/\sqrt{\mathrm{Hz}}\quad(T=300\,\mathrm K)$$</div>
+<p>这里的 $2/3$ 是沟道热噪声系数，与题设为零的体效应系数无关。求均方根电压还需噪声带宽。<a href="第九章作业解答.html#p9-2">对照习题 9.2 四问与八管噪声分解 →</a></p>
+<div class="two-col">
+<div>
+<div class="example-box"><div class="example-head"><span class="example-badge">例 9.5</span><span class="example-title">全差动套筒式的设计顺序</span></div>
+<p>教材另给 $3\,\mathrm V$、$10\,\mathrm{mW}$、差动 $3\,\mathrm{V_{pp}}$ 和增益 2000。总电流为 3.33 mA，预留约 0.33 mA 给偏置，主支路各 1.5 mA。</p>
+<p>单端要摆 1.5 V，故其余 1.5 V 分给尾管 0.5 V、两只 NMOS 各 0.2 V、两只 PMOS 各 0.3 V。按本例的 $k'_n=60,\ k'_p=30\,\mu\mathrm A/\mathrm V^2$，求得 $M_{1\text{–}4}$ 的 $W/L$ 约 1250，$M_{5\text{–}8}$ 约 1111，尾管约 400。</p>
+<p>初估增益约 1416，低于目标。上臂电阻较小，优先加长 PMOS 并同比加宽以保持过驱动，利用 $\lambda$ 随沟道加长而减小来提高增益。代价是寄生电容增大。</p>
+</div>
+</div>
+<div class="fig-wrap"><a href="images/ch9_lec_图9.10.png" target="_blank" rel="noopener"><img src="images/ch9_lec_图9.10.png" alt="教材图 9.10 图中的参考支路也消耗电流。" class="md"></a>
+<div class="fig-caption">图 9.10　图中的参考支路也消耗电流。</div></div>
+</div>
+<details class="quiz"><summary>随堂小测 3　图 9.9 中把 $V_b$ 提高 0.1 V，能把窗口加宽 0.1 V 吗？</summary>
+<div class="quiz-ans">在固定过驱动的近似下，两条 NMOS 边界一起上移，宽度不变。若仍用原先最小栅宽，左侧 $M_3$ 的漏电位只有 0.7 V，却需要至少 0.8 V，必须重算 PMOS 尺寸。</div></details>
+</article>
+<article class="card" id="lec4">
+<div class="lec-header"><h2 class="lec-title"><span class="lec-num">第四讲</span> 把输入对折到旁边，电流怎样流？</h2><span class="lec-tag">第 247–250 页 · 式 (9.12)</span></div>
+<div class="teacher-say"><span class="teacher-label">老师开场白</span>套筒式让同一股电流流过输入管和共栅管，节省电流，却要求两只管子上下堆叠。现在让输入管从旁边把电流送进共栅管源端。先找这两股电流在哪里汇合，再去数输出支路还剩几层管子。</div>
+<div class="two-col-eq">
+<div class="fig-wrap"><a href="images/ch9_lec_图9.11.png" target="_blank" rel="noopener"><img src="images/ch9_lec_图9.11.png" alt="教材图 9.11 将共源管移到旁边，改变管型，保留共栅管。" class="md"></a>
+<div class="fig-caption">图 9.11　将共源管移到旁边，改变管型，保留共栅管。</div></div>
+<div class="fig-wrap"><a href="images/ch9_lec_图9.12.png" target="_blank" rel="noopener"><img src="images/ch9_lec_图9.12.png" alt="教材图 9.12 对差动对的左右两边同时做这一变换。" class="md"></a>
+<div class="fig-caption">图 9.12　对差动对的左右两边同时做这一变换。</div></div>
+</div>
+<h3>1. 图 9.13 只要先看懂一个节点</h3>
+<div class="fig-wrap"><a href="images/ch9_9.3_图9.13.png" target="_blank" rel="noopener"><img src="images/ch9_9.3_图9.13.png" alt="教材图 9.13 先沿 $M_1$ 漏极走到 $X$，再看 $M_3$ 的源极与 $M_5$ 的漏极。" class="lg"></a>
+<div class="fig-caption">图 9.13　先沿 $M_1$ 漏极走到 $X$，再看 $M_3$ 的源极与 $M_5$ 的漏极。</div></div>
+<p>$M_1$ 是 PMOS，向 $X$ 送入电流。$M_3$ 是 NMOS，电流从上方输出支路流到 $X$。两股电流最后都经过 $M_5$ 到地。对 $X$ 写 KCL 得</p>
+<div class="formula-block">$$I_5=I_1+I_3,\qquad I_3=I_5-I_1.$$</div>
+<p>若 $M_1$ 的栅压升高，$|V_{SG1}|$ 减小，$I_1$ 下降。$I_5$ 近似恒定，$I_3$ 就要增加，从左输出拉走更多电流，左输出下降。右边过程相反。这就是“折叠”后信号仍能送到输出的原因。</p>
+<div class="warn-box"><strong class="box-title">一个常见的重复计数</strong>可沿顶部算 $I_{SS}+I_9+I_{10}$，也可沿地线算 $I_5+I_6$。两式相等。若在 $I_5+I_6$ 上再加一次 $I_{SS}$，就会把输入对的电流算两遍。</div>
+<h3>2. 单端摆幅多出了哪一段？</h3>
+<p>设 $M_5$ 饱和要求 $V_X\ge u_5$，再给 $M_3$ 留 $u_3$。高端同理。恰把内部节点偏到边界时，</p>
+<div class="formula-block">$$V_L=u_5+u_3,\quad V_H=V_{DD}-u_9-u_7,\quad V_{od,pp}=2[V_{DD}-(u_5+u_3+u_7+u_9)].$$</div>
+<p>和图 9.8(b) 对照，输出支路少了一层。输入对的过驱动仍影响输入共模范围，但不直接出现在这四项里。若偏置使 $X$ 高于 $u_5$，下限也要跟着提高。</p>
+<h3>3. 图 9.14 用两次测试求增益</h3>
+<div class="fig-wrap"><a href="images/ch9_lec_图9.14.png" target="_blank" rel="noopener"><img src="images/ch9_lec_图9.14.png" alt="教材图 9.14 从左到右依次是半边电路、短路求跨导、输入置零求输出电阻。" class="md"></a>
+<div class="fig-caption">图 9.14　从左到右依次是半边电路、短路求跨导、输入置零求输出电阻。</div></div>
+<ol class="step-list">
+<li><strong>先短路输出，求 $G_m$。</strong> 差模时共源点近似交流地。往 $M_3$ 源极看进去约为 $1/(g_{m3}+g_{mb3})$，远小于 $r_{o1}\parallel r_{o5}$。输入产生的电流大部分流向共栅支路，故 $|G_m|\simeq g_{m1}$。</li>
+<li><strong>再把输入置零，求 $R_o$。</strong> $X$ 处的 $M_1$ 和 $M_5$ 各有一条通往交流地的通路。$M_3$ 抬高的是这两只管子并联后的电阻。上端 $M_7$ 的源极则只看到 $r_{o9}$。</li>
+</ol>
+<div class="formula-block">$$R_\downarrow\simeq(g_{m3}+g_{mb3})r_{o3}(r_{o1}\parallel r_{o5})$$
+$$R_\uparrow\simeq(g_{m7}+g_{mb7})r_{o7}r_{o9}$$
+$$|A_{vd}|\simeq g_{m1}(R_\downarrow\parallel R_\uparrow)\tag{9.12}$$</div>
+<div class="pitfall"><strong class="box-title">为什么这里又没有 2？</strong>每个半边只分到 $v_{id}/2$，两输出做差才乘 2，正好抵消。若只读左端相对地的输出，对全差动输入的增益才需要再除以 2。</div>
+<h3>4. 更宽的输入范围要付出什么代价？</h3>
+<div class="fig-wrap"><a href="images/ch9_lec_图9.15.png" target="_blank" rel="noopener"><img src="images/ch9_lec_图9.15.png" alt="教材图 9.15 比较两个共栅管源端的寄生电容。" class="sm"></a>
+<div class="fig-caption">图 9.15　比较两个共栅管源端的寄生电容。</div></div>
+<p>折叠点多接了器件，特别是承载合流电流的 $M_5$ 常常较宽，漏结电容也大。用 $\omega_X\approx(g_{m3}+g_{mb3})/C_X$ 粗估，电容越大，这个内部极点越低。加上 $r_{o1}\parallel r_{o5}$ 降低了输出电阻，折叠式在相近条件下往往牺牲部分增益和速度。</p>
+<details class="quiz"><summary>随堂小测 4　若 $I_5=1\,\mathrm{mA}$，$I_1$ 从 0.50 mA 增至 0.85 mA，$I_3$ 怎样变化？</summary>
+<div class="quiz-ans">由 KCL，$I_3$ 从 0.50 mA 减至 0.15 mA。若 $I_1$ 接近 1 mA，共栅支路会接近截止。分配静态电流时必须给信号变化留空间。</div></details>
+</article>
+<article class="card" id="lec5">
+<div class="lec-header"><h2 class="lec-title"><span class="lec-num">第五讲</span> 用 6 mW 设计一只差动摆幅 2.4 V 的运放</h2><span class="lec-tag">第 249–252 页 · 习题 9.3</span></div>
+<div class="teacher-say"><span class="teacher-label">老师开场白</span>做设计题时，先把给定量和自选量分开。功耗决定总电流，摆幅决定可用的总压降。至于电流怎样分流、压降怎样分给每只管，题目允许多种答案。下面给出能逐项验算的一组。</div>
+<h3>1. 先分电流，再分电压</h3>
+<p>这里回到图 9.13 的 PMOS 输入对，沿用<a href="第九章作业解答.html#params">表 2.1</a>。按核心功耗计，忽略额外偏置支路。电源为 3 V，总电流 $6\,\mathrm{mW}/3\,\mathrm V=2\,\mathrm{mA}$。因此 $I_5=I_6=1\,\mathrm{mA}$，再取 $I_{SS}=1\,\mathrm{mA}$，每边就是两股 0.5 mA 合成 1 mA。</p>
+<p>差动输出要求 $2.4\,\mathrm{V_{pp}}$，所以单端只需 $1.2\,\mathrm{V_{pp}}$。余下 $3-1.2=1.8\,\mathrm V$ 分给四只管。令 $u_5=0.50$ V、$u_3=0.30$ V、$u_7=u_9=0.50$ V。输入管另取 $u_1=0.30$ V，提高跨导。</p>
+<div class="formula-block">$$V_L=0.50+0.30=0.80\,\mathrm V,\quad V_H=3-0.50-0.50=2.00\,\mathrm V$$
+$$V_{o,\rm CM}=\frac{V_L+V_H}{2}=1.40\,\mathrm V,\qquad V_{od,pp}=2(2.00-0.80)=2.40\,\mathrm V.$$</div>
+<section class="lab-box">
+<div class="lab-head"><span class="lab-badge">互动实验 2</span><span class="lab-title">共模偏离中点，能摆满 2.4 V 吗？</span></div>
+<p>保持每端允许范围为 0.8 至 2.0 V。蓝线与绿线是两个反相输出，虚线是输出共模。移动共模，让正弦波始终保持在允许范围内，观察差动峰峰值。</p>
+<div class="slider-row"><label for="split">输出共模</label><input id="split" type="range" min="0.8" max="2" step="0.01" value="1.4"><output class="val-readout" for="split"></output><button type="button">复位</button></div>
+<div class="svg-box"><svg viewBox="0 0 500 220" width="620" role="img" aria-label="共模偏离中点，能摆满 2.4 V 吗？"></svg></div>
+<div class="status-grid"><div class="stat-pill"><span class="stat-name">向下余量</span><strong class="stat-val"></strong></div><div class="stat-pill"><span class="stat-name">向上余量</span><strong class="stat-val"></strong></div><div class="stat-pill"><span class="stat-name">单端峰峰值</span><strong class="stat-val"></strong></div><div class="stat-pill"><span class="stat-name">差动峰峰值</span><strong class="stat-val"></strong></div></div>
+<div class="lab-comment" aria-live="polite"></div>
+</section>
+<h3>2. 把电流和过驱动换成尺寸</h3>
+<p>所有沟道长均取 $0.5\,\mu\mathrm m$。直流平方律采用 $k'_n=134.23$、$k'_p=38.35$，单位均为 $\mu\mathrm A/\mathrm V^2$。例如 $M_5$ 的电流是 $1\,\mathrm{mA}$，因此 $W_5/L=2000/(134.23\times0.5^2)=59.60$，再乘沟道长得到宽度。</p>
+<div class="formula-block">$$W=\frac{2I_D L}{k'u^2},\qquad g_m=\frac{2I_D}{u},\qquad r_o\simeq\frac{1}{|\lambda|I_D}$$</div>
+<div class="table-wrap"><table>
+<tr><th>器件及作用</th><th>电流 / mA</th><th>$u$ / V</th><th>宽度 / μm</th><th>$g_m$ / mS</th><th>$r_o$ / kΩ</th></tr>
+<tr><td>$M_1,M_2$　PMOS 输入</td><td>0.5</td><td>0.30</td><td>144.9</td><td>3.33</td><td>10</td></tr>
+<tr><td>$M_3,M_4$　NMOS 共栅</td><td>0.5</td><td>0.30</td><td>41.4</td><td>3.33</td><td>20</td></tr>
+<tr><td>$M_5,M_6$　NMOS 电流源</td><td>1.0</td><td>0.50</td><td>29.8</td><td>4.00</td><td>10</td></tr>
+<tr><td>$M_7,M_8$　PMOS 共栅</td><td>0.5</td><td>0.50</td><td>52.2</td><td>2.00</td><td>10</td></tr>
+<tr><td>$M_9,M_{10}$　PMOS 电流源</td><td>0.5</td><td>0.50</td><td>52.2</td><td>2.00</td><td>10</td></tr>
+</table></div>
+<h3>3. 偏置从源极往栅极推</h3>
+<p>先定 $V_X=0.5$ V 和 $V_{S7}=2.5$ V。$M_3$ 衬底接地，$M_7$ 的阱接电源，二者的源体反偏幅值均为 0.5 V。用下式分别算阈值和背栅跨导，$D$ 表示反偏幅值。</p>
+<div class="formula-block">$$|V_T|=|V_{T0}|+\gamma(\sqrt{2|\Phi_F|+D}-\sqrt{2|\Phi_F|}),\quad \frac{g_{mb}}{g_m}=\frac{\gamma}{2\sqrt{2|\Phi_F|+D}}$$</div>
+<p>代入 NMOS 的 $(\gamma,2|\Phi_F|)=(0.45,0.9)$ 和 PMOS 的 $(0.40,0.8)$，得 $V_{T3}\approx0.806$ V，$|V_{T7}|\approx0.898$ V。NMOS 栅压往上加，PMOS 栅压往下减。</p>
+<div class="formula-block">$$V_{b1}=0.50+0.806+0.30=1.606\,\mathrm V,\quad V_{b4}=0.70+0.50=1.20\,\mathrm V$$
+$$V_{b2}=2.50-0.898-0.50=1.102\,\mathrm V,\quad V_{b3}=3-0.80-0.50=1.70\,\mathrm V$$</div>
+<h3>4. 这组尺寸能放大多少倍？输入能到 0 V 吗？</h3>
+<p>由上式得 $g_{mb3}/g_{m3}=0.190$，$g_{mb7}/g_{m7}=0.175$。$X$ 处两只 $10\,\mathrm{k\Omega}$ 并联只剩 $5\,\mathrm{k\Omega}$。使用式 (9.12)，电阻用 kΩ、跨导用 mS，</p>
+<div class="formula-block">$$R_\downarrow\simeq1.190\times3.333\times20\times5=396.7\,\mathrm{k\Omega}$$
+$$R_\uparrow\simeq1.175\times2\times10\times10=235.0\,\mathrm{k\Omega}$$
+$$|A_{vd}|\simeq3.333\times(396.7\parallel235.0)\simeq492\quad(53.8\,\mathrm{dB}).$$</div>
+<div class="takeaway">
+<strong class="box-title">直接把 0 V 代进去检查</strong>
+<p>输入对用独立阱接共源点，$|V_{T1}|=0.8$ V。栅压为 0 V 时，源极为 $0+0.8+0.3=1.1$ V，漏极在 0.5 V。因此 $V_{SD1}=0.6$ V，超过所需的 0.3 V。上方尾源还有 $3-1.1=1.9$ V 可用，<strong>输入共模能到地</strong>。</p>
+<p>从不等式看，$V_X\le V_{i,\rm CM}+|V_{T1}|$ 给出理论下限 $-0.30$ V。若尾源需留 0.3 V，上限为 $3-0.3-1.1=1.6$ V。负的理论下限仅说明 0 V 有余量。<a href="第九章作业解答.html#p9-3">展开习题 9.3 的完整设计 →</a></p>
+</div>
+<h3>5. 换成 NMOS 输入时，哪些结论需要重算？</h3>
+<div class="two-col-eq">
+<div class="fig-wrap"><a href="images/ch9_lec_图9.16.png" target="_blank" rel="noopener"><img src="images/ch9_lec_图9.16.png" alt="教材图 9.16 输入改用 NMOS，折叠节点移到上方。" class="sm"></a>
+<div class="fig-caption">图 9.16　输入改用 NMOS，折叠节点移到上方。</div></div>
+<div class="fig-wrap"><a href="images/ch9_lec_图9.17.png" target="_blank" rel="noopener"><img src="images/ch9_lec_图9.17.png" alt="教材图 9.17 输入与输出相接时，共模电平也要兼容。" class="sm"></a>
+<div class="fig-caption">图 9.17　输入与输出相接时，共模电平也要兼容。</div></div>
+</div>
+<div class="example-box"><div class="example-head"><span class="example-badge">例 9.6</span><span class="example-title">比较图 9.16 与习题 9.3 的管型</span></div>
+<p>本例沿用例 9.5 的工艺与指标。10 mW 中给输入对和共栅支路各分配 1.5 mA，其余给偏置。每侧 $M_5$ 承担两股 0.75 mA。取 $u_5=0.5$ V、$u_3=0.4$ V、$u_7=u_9=0.3$ V，单端范围为 $0.6$ 至 $2.1$ V，最佳输出共模为 1.35 V。</p>
+<p>若按图 9.17 相接，输入共模也为 1.35 V。尾管预留 0.4 V，输入管得到 $V_{GS}=0.95$ V，故 $u_1=0.25$ V。输入跨导为 $2\times0.75/0.25=6$ mS。按各管电流复算，$M_7$ 一侧为 $5\,\mathrm{mS}\times(13.33\,\mathrm{k\Omega})^2\approx0.889\,\mathrm{M\Omega}$。$M_3$ 一侧为 $3.75\,\mathrm{mS}\times6.67\,\mathrm{k\Omega}\times(13.33\parallel3.33)\,\mathrm{k\Omega}\approx66.7\,\mathrm{k\Omega}$。</p>
+<p>两臂并联后约为 $62.0\,\mathrm{k\Omega}$，增益约 372。教材第 251 页给出的第一项为 $8.8\,\mathrm{M\Omega}$，与上式相差约十倍。若忽略高阻臂的分流，增益就约为教材给出的 $6\times66.7\approx400$。优先提高低阻一侧的输出电阻，再核查节点电容。这里的 2000 是目标值。</p>
+</div>
+<div class="two-col-eq">
+<div class="fig-wrap"><a href="images/ch9_lec_图9.18.png" target="_blank" rel="noopener"><img src="images/ch9_lec_图9.18.png" alt="教材图 9.18 比较二极管连接的级联镜和另设偏置的级联镜。" class="sm"></a>
+<div class="fig-caption">图 9.18　比较二极管连接的级联镜和另设偏置的级联镜。</div></div>
+<div class="fig-wrap"><a href="images/ch9_lec_图9.19.png" target="_blank" rel="noopener"><img src="images/ch9_lec_图9.19.png" alt="教材图 9.19 再叠一层会继续提高输出电阻，也消耗电压余量。" class="sm"></a>
+<div class="fig-caption">图 9.19　再叠一层会继续提高输出电阻，也消耗电压余量。</div></div>
+</div>
+<p>图 9.18(a) 的参考支路从电源往下扣去两个栅源压降，导致右侧上限多损失约一个阈值。图 (b) 独立设置共栅偏置，让上方电流源刚好饱和，就能收回这部分余量。图 9.19 将增益量级提高到 $(g_m r_o)^3/2$，每增加一层都要为它留出饱和压降。</p>
+<details class="quiz"><summary>随堂小测 5　图 9.13 若把 $u_5$ 从 0.50 V 增至 0.85 V，其他过驱动不变，输入还能到地吗？</summary>
+<div class="quiz-ans">若 $V_X$ 也升至 0.85 V，输入共模下限变为 $0.85-0.80=0.05$ V，已经不能到地。单端下限升高 0.35 V，差动峰峰值相应减少 0.70 V，降至 1.70 V。</div></details>
+</article>
+<article class="card" id="review">
+<h3>§9.1–9.2　做题前的速查表</h3>
+<div class="table-wrap"><table>
+<tr><th>读到的条件</th><th>先写下什么</th><th>容易漏掉什么</th></tr>
+<tr><td>闭环增益与精度</td><td>$\varepsilon=1/(1+\beta A_0)$</td><td>静态精度与进入稳定带的时间分开算。</td></tr>
+<tr><td>图 9.9 的最小栅宽</td><td>$V_{D3}=V_{DD}-2|V_{SG5}|$</td><td>最小宽度对应最大过驱动。</td></tr>
+<tr><td>图 9.9 的输出上限</td><td>$\min(V_X+V_{TH2},V_{G6}+|V_{TH6}|)$</td><td>检查输出接回了哪只管子的栅。</td></tr>
+<tr><td>图 9.13 的功耗</td><td>$I_5=I_1+I_3$</td><td>合流支路不能重复算电流。</td></tr>
+<tr><td>全差动摆幅</td><td>$V_{od,pp}=2(V_H-V_L)$</td><td>两端以中点为共模、反相摆动。</td></tr>
+<tr><td>折叠增益</td><td>$g_{m1}(R_\uparrow\parallel R_\downarrow)$</td><td>折叠点还并联了输入管的输出电阻。</td></tr>
+</table></div>
+<div class="footer-nav"><a href="index.html">← 返回目录</a><a href="#lec1">回到第一讲 ↑</a><a href="第九章作业解答.html#p9-2">练习 9.2</a><a href="第九章作业解答.html#p9-3">练习 9.3 →</a></div>
+</article>
+</main>
+<script>
+  function plot(id, draw) {
+    const slider = document.getElementById(id);
+    const lab = slider.closest('.lab-box');
+    function update() {
+      const value = Number(slider.value);
+      const {picture, stats, message} = draw(value);
+      lab.querySelector('output').textContent = value.toFixed(2) + ' V';
+      lab.querySelector('svg').innerHTML = '<g font-size="15" font-family="sans-serif" fill="#334155">' + picture + '</g>';
+      lab.querySelectorAll('.stat-val').forEach((el,i) => el.textContent = stats[i].toFixed(3) + ' V');
+      lab.querySelector('.lab-comment').textContent = message;
+    }
+    slider.addEventListener('input', update);
+    lab.querySelector('button').onclick = () => { slider.value = slider.defaultValue; update(); };
+    update();
+  }
+  function line(x,y,u,v,color='#cbd5e1',dash='') {
+    return '<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" stroke-width="1.5" stroke-dasharray="'+dash+'"/>';
+  }
+  function label(x,y,str,color='#334155',anchor='middle') {
+    return '<text x="'+x+'" y="'+y+'" fill="'+color+'" text-anchor="'+anchor+'">'+str+'</text>';
+  }
+  plot('bias', drop => {
+    const u = Math.sqrt(1000/(134.23*200));
+    const hi = 1.4-u, lo = 0.7+u+drop;
+    const x = v => 45+(v-0.6)*500;
+    const bar = (a,b,y,c) => '<rect x="'+x(a)+'" y="'+y+'" width="'+500*Math.max(0,b-a)+'" height="22" rx="5" fill="'+c+'"/>';
+    let picture = label(20,22,'理想尾源　M₄ 限制低端，M₂ 限制高端','#4338ca','start')
+      +bar(0.7,hi,39,'#6366f1')+label(20,96,'接地尾源　VGS₁ + 最小压降','#0f766e','start')
+      +bar(0.7,hi,111,'#e2e8f0')+bar(Math.min(lo,hi),Math.max(lo,hi),111,lo<hi?'#0d9488':'#e11d48')
+      +line(x(0.7),33,x(0.7),164,'#6366f1','4 4')+line(x(hi),33,x(hi),164,'#6366f1','4 4')
+      +line(x(lo),104,x(lo),164,'#0f766e')+line(45,164,445,164);
+    for(let i=6;i<=14;i+=2) picture+=label(x(i/10),184,(i/10).toFixed(1));
+    picture+=label(245,211,'输出电压 / V');
+    return {picture,stats:[hi-0.7,lo,hi,Math.max(0,hi-lo)],message:lo<hi?
+      '绿色为共同允许区间。尾源每多要求 10 mV 压降，窗口就缩小 10 mV。':
+      '红色表示约束冲突。尾源要求的下限已达到或超过反馈上限，没有可用摆幅。'};
+  });
+  plot('split', cm => {
+    const down=cm-0.8, up=2-cm, peak=Math.min(down,up);
+    const y = v => 40+(2-v)*120;
+    let picture=label(120,22,'左端输出','#4338ca')+label(255,22,'右端输出','#0f766e')+label(392,22,'输出共模','#64748b');
+    for (const v of [2,1.7,1.4,1.1,0.8]) picture+=line(60,y(v),480,y(v))+label(30,y(v)+5,v.toFixed(1)+' V');
+    picture+=line(60,y(cm),480,y(cm),'#64748b','5 4');
+    for(const sign of [1,-1]){
+      const points=Array.from({length:241},(_,k)=>(60+k*1.75)+','+y(cm+sign*peak*Math.sin(k*Math.PI/120))).join(' ');
+      picture+='<polyline points="'+points+'" fill="none" stroke="'+(sign>0?'#4338ca':'#0f766e')+'" stroke-width="3"/>';
+    }
+    picture+=label(270,210,'时间（一个周期）');
+    return {picture,stats:[down,up,2*peak,4*peak],message:cm===1.4?
+      '上下各留 0.6 V，差动输出从 −1.2 V 到 +1.2 V，恰好满足题设。':
+      (cm<1.4?'下侧 M₃、M₄':'上侧 M₇、M₈')+' 先到边界。每偏离中点 0.1 V，差动峰峰值就少 0.4 V。'};
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>期末大作业 · 单级放大器设计</title>
+  <link rel="stylesheet" href="assets/katex/katex.min.css" />
+  <script defer src="assets/katex/katex.min.js"></script>
+  <script defer src="assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+  <link rel="stylesheet" href="assets/lecture.css">
+  <style>
+    .report .fig-wrap img { max-height: 242px; }
+    .report .hero { margin-bottom: 20px; }
+    .report .two-col { grid-template-columns: 1fr 2fr; }
+    @media screen and (max-width:840px) { .report .two-col { grid-template-columns: 1fr; } }
+    @media print {
+      .report { font-size: 13.5px; line-height: 1.6; }
+      .report .hero h1 { font-size: 24px; }
+      .report .hero p, .report p, .report td, .report th { font-size: 13.5px; line-height: 1.6; }
+      .report .hero, .report .card, .report .lec-header, .report p, .report h3, .report .formula-block, .report .takeaway, .report .fig-wrap, .report .table-wrap { margin: 7px 0; }
+      .report .fig-wrap img { max-height: 186px; }
+      .report .fig-wrap, .report .formula-block, .report .takeaway, .report td, .report th { padding: 4px 9px; }
+      .report .lec-title { font-size: 18px; }
+      .report .katex-display { margin: 3px 0 !important; }
+      .report .hero-meta,.screen { display:none; }
+      .report #lec3 { break-before: page; }
+      .report .two-col { grid-template-columns: 1fr 2fr; }
+    }
+  </style></head>
+<body class="report">
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html"><span>← 目录</span><span class="brand-badge">期末大作业 · 单级放大器设计</span></a>
+    <nav class="nav-links">
+      <a href="#lec1">① 电路分析</a>
+      <a href="#lec2">② 尺寸设计</a>
+      <a href="#lec3">③ 偏置与验证</a>
+      <a class="hw-link" href="single-stage.pdf" download>下载报告 PDF</a>
+      <button class="print-btn" onclick="window.print()">打印 / PDF</button>
+    </nav>
+  </div>
+</header>
+<main class="container">
+<section class="hero"><h1>题目 1　单级放大器设计</h1>
+<p>PMOS 共源级与 NMOS 电流镜负载　·　设计目标为电压增益超过 30 dB、输出摆幅超过 2 V。</p>
+<div class="hero-meta"><span class="hero-pill">电源 3.3 V</span><span class="hero-pill">参考电流 100 μA</span><span class="hero-pill">低频增益 32.32 dB</span><span class="hero-pill">对称摆幅 2.80 Vpp</span></div></section>
+<article class="card" id="lec1">
+<div class="lec-header"><h2 class="lec-title"><span class="lec-num">一</span> 增益的构成与输出摆幅</h2><span class="lec-tag">低频、高阻负载</span></div>
+<div class="two-col">
+<div class="fig-wrap"><img src="images/大作业_电路图.png" alt="题设电路，M1 与 M2 共栅，M3 栅极接信号源"><div class="fig-caption">题给电路　<span class="screen"><a href="大作业.jpg">查看原题</a></span></div></div>
+<div>
+<p>$M_1$ 栅漏短接，参考电流使公共栅压稳定在 $V_B$。$M_2$ 向下吸收电流，$M_3$ 从电源向输出供电。输入 $V_S$ 升高时，$V_{SG3}$ 减小，上拉电流减小，故 $V_O$ 下降。</p>
+<p>电源交流接地，$M_2$ 的栅源小信号电压为零。输出端列 KCL 得</p>
+<div class="formula-block">$$g_{m3}v_s+(g_{ds2}+g_{ds3})v_o=0$$
+$$A_v=-g_{m3}(r_{o2}\parallel r_{o3})$$</div>
+<p>$M_1$ 只设定偏置。若外接电阻负载，还要把它并入输出电阻。</p>
+</div></div>
+<p>记 $u_n=V_B-V_{tn}$，$u_p=V_{DD}-V_S-|V_{tp}|$。输出降低时 $M_2$ 先退出饱和，输出升高时 $M_3$ 先退出饱和。两管同时饱和要求 $u_n\le V_O\le V_{DD}-u_p$。输入在变化，右端也随之变化。</p>
+</article>
+<article class="card" id="lec2">
+<div class="lec-header"><h2 class="lec-title"><span class="lec-num">二</span> 从增益要求反推三管尺寸</h2><span class="lec-tag">全部选用最小沟道长度 0.5 μm</span></div>
+<p>题给 $k'_n=190,\ k'_p=68$（单位均为 $\mu\mathrm A/\mathrm V^2$），$V_{tn}=0.7\,\mathrm V$，$V_{tp}=-0.8\,\mathrm V$，体效应为零。以下用正的 $V_{SD}$ 和电流幅值描述 PMOS，取 $\lambda_n=0.1$、$|\lambda_p|=0.2$（单位 $\mathrm V^{-1}$）。</p>
+<strong>先定过驱动。</strong> 两支路的静态电流均选 $100\,\mu\mathrm A$。用 $r_o\simeq 1/(|\lambda|I_D)$ 初估，增益要求为
+<div class="formula-block">$$\frac{2}{u_{pQ}(\lambda_n+|\lambda_p|)}>10^{30/20}=31.62\quad\Rightarrow\quad u_{pQ}<0.2108\,\mathrm V.$$</div>
+<p>将题设的 $0.2\,\mathrm V$ 下限用于静态工作点。取 $u_{pQ}=0.205\,\mathrm V$，初估增益 $32.52\,\mathrm{V/V}$。选 $u_n=0.25\,\mathrm V$ 兼顾下端余量和栅宽。取 $V_{OQ}=1.65\,\mathrm V$，使上下两侧余量接近。</p>
+<strong>再定宽度。</strong> $V_B=0.7+0.25=0.95\,\mathrm V$。为使直流电流与所选输出电平相容，按含沟道长度调制的平方律求宽度，$D$ 表示各管的正漏源压降。
+<div class="formula-block">$$I_D=\tfrac12 k'\frac WL u^2(1+|\lambda|D)\quad\Rightarrow\quad W=\frac{2I_D L}{k'u^2(1+|\lambda|D)}.$$</div>
+<div class="table-wrap"><table>
+<tr><th>器件</th><th>$D$（V）</th><th>$W/L$ 的计算（电流用 μA）</th><th>$W$（μm）</th></tr>
+<tr><td>$M_1$</td><td>0.950</td><td>$200/(190\cdot0.25^2\cdot1.095)=15.381$</td><td>7.69046</td></tr>
+<tr><td>$M_2$</td><td>1.650</td><td>$200/(190\cdot0.25^2\cdot1.165)=14.457$</td><td>7.22837</td></tr>
+<tr><td>$M_3$</td><td>1.650</td><td>$200/(68\cdot0.205^2\cdot1.33)=52.621$</td><td>26.31066</td></tr>
+</table></div>
+<p>$M_2$ 的漏压更高。同样栅压下，等宽会使它多吸收约 $6.39\%$ 的电流，故取 $W_2/W_1=1.095/1.165$。</p>
+</article>
+<article class="card" id="lec3">
+<div class="lec-header"><h2 class="lec-title"><span class="lec-num">三</span> 输入偏置、输出工作点与指标验证</h2><span class="lec-tag">同一组尺寸与一级 MOS 模型</span></div>
+<h3>1. 信号源应叠加多大的直流电压？</h3>
+<p>$V_S$ 是对地的栅极电压。$M_3$ 源极固定在 $3.3\,\mathrm V$，因此</p>
+<div class="formula-block">$$V_{SQ}=V_{DD}-(|V_{tp}|+u_{pQ})=3.3-(0.8+0.205)=2.295\,\mathrm V.$$</div>
+<p>令 $K_n=k'_n(W/L)_2u_n^2/2$、$K_p=k'_p(W/L)_3u_{pQ}^2/2$。输出端无直流负载，令两管电流相等，解出输出电平。</p>
+<div class="formula-block">$$K_n(1+\lambda_n V_{OQ})=K_p[1+|\lambda_p|(V_{DD}-V_{OQ})]$$
+$$V_{OQ}=\frac{K_p(1+|\lambda_p|V_{DD})-K_n}{\lambda_n K_n+|\lambda_p|K_p}=1.650\,\mathrm V.$$</div>
+<p>此时 $M_1$ 栅漏短接且导通，$M_2$、$M_3$ 的漏源压降均为 $1.65\,\mathrm V$，分别大于 $0.25$ 和 $0.205\,\mathrm V$。三管均饱和。若直流方程完全忽略沟道长度调制，等电流条件本身无法确定唯一输出电平。</p>
+<h3>2. 用工作点处的导数核对增益</h3>
+<p>对上面的电流式求偏导，得到 $g_m=2I_D/u$，$g_{ds}=|\lambda|I_D/(1+|\lambda|D)$。初估时略去的分母在这里保留。</p>
+<div class="formula-block">$$g_{m3}=0.97561\,\mathrm{mS},\quad g_{ds2}=8.584\,\mu\mathrm S,\quad g_{ds3}=15.038\,\mu\mathrm S$$
+$$R_o=42.33\,\mathrm{k\Omega},\quad A_v=-41.30\,\mathrm{V/V},\quad 20\log_{10}|A_v|=32.32\,\mathrm{dB}.$$</div>
+<h3>3. 输入变化时，输出能摆多远？</h3>
+<p>下限为 $V_{O,L}=u_n=0.250\,\mathrm V$。上限处 $V_{SD3}=u_p$，设此时 $V_{SD3}=d$，代入两支路电流相等的条件。高端需要更强的上拉电流，$d$ 会大于静态过驱动。</p>
+<div class="formula-block">$$\tfrac12 k'_p(W/L)_3\,d^2(1+0.2d)=K_n[1+0.1(3.3-d)]$$
+$$d=0.24437\,\mathrm V,\qquad V_{O,H}=3.3-d=3.05563\,\mathrm V.$$</div>
+<p>两端相差 $2.80563\,\mathrm V$。以静态点为中心取较小一侧的余量，得到可对称输出的峰峰值</p>
+<div class="formula-block">$$V_{O,pp}=2\min(1.650-0.250,\ 3.05563-1.650)=2.800\,\mathrm V.$$</div>
+<h3>4. ngspice 直流扫描与小信号验证</h3>
+<div class="table-wrap"><table>
+<tr><th>验证项目</th><th>仿真结果</th><th>判据</th></tr>
+<tr><td>静态工作点</td><td>$V_B=0.950\,\mathrm V$，$V_O=1.650\,\mathrm V$</td><td>两管各 $100\,\mu\mathrm A$</td></tr>
+<tr><td>1 Hz 交流增益</td><td>$-41.30\,\mathrm{V/V}$，即 $32.32\,\mathrm{dB}$</td><td>大于 30 dB</td></tr>
+<tr><td>饱和区边界</td><td>0.2500 至 3.0556 V</td><td>对称摆幅大于 2 Vpp</td></tr>
+</table></div>
+<div class="takeaway"><strong class="box-title">设计结论</strong>取 $V_S=2.295\,\mathrm V+v_s$。扫描到 $V_S=2.26525$ 和 $2.31929\,\mathrm V$ 时，输出分别为 $2.75$ 和 $0.55\,\mathrm V$，两端仍饱和。这段 $2.20\,\mathrm{V_{pp}}$ 的输出保留了余量。摆幅按保持饱和定义，题目未规定失真限值。</div>
+<div class="footer-nav"><a href="single-stage.cir" download>下载 ngspice 网表</a><code>ngspice -b single-stage.cir</code><a href="single-stage.pdf" download>下载 PDF</a><a href="index.html">返回目录</a></div>
+</article>
+</main>
+</body>
+</html>
